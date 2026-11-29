@@ -42,6 +42,7 @@ import { ACCOUNT_STORAGE_KEY, AccountError, type AccountProvider, type AccountUs
 import { parseCurrentRules, parseRulesHistory } from '../domain/communityRules';
 import { parseAppealInfo, parseModAppeals } from '../domain/appeals';
 import { cleanAreas, parseModFeedback, parseOwnFeedback } from '../domain/feedback';
+import { parseRemoteDex } from '../domain/fischdex';
 import {
   parseBlockedNames,
   parseModLogItems,
@@ -711,6 +712,24 @@ export function supabaseAccount(
       const { data, error } = await (await get()).rpc('user_achievements', { author: userId });
       if (error) fail(error);
       return parseRemoteAchievements(data as unknown[] | null);
+    },
+    async setMyDex(entries) {
+      const { error } = await (await get()).rpc('set_my_dex', { entries });
+      if (error) fail(error);
+    },
+    async myDexVisibility() {
+      const { data, error } = await (await get()).rpc('my_dex_visibility');
+      if (error) fail(error);
+      return isAchVisibility(data) ? data : 'friends';
+    },
+    async setMyDexVisibility(v) {
+      const { error } = await (await get()).rpc('set_my_dex_visibility', { v });
+      if (error) fail(error);
+    },
+    async userDex(userId) {
+      const { data, error } = await (await get()).rpc('user_dex', { author: userId });
+      if (error) fail(error);
+      return parseRemoteDex(data as unknown[] | null);
     },
     async searchUsers(term) {
       const { data, error } = await (await get()).rpc('search_users_v2', { q: term });
