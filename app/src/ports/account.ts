@@ -52,6 +52,7 @@ import type {
   FeedbackPlatform,
   FeedbackStatus,
   ModFeedback,
+  OwnFeedback,
 } from '../domain/feedback';
 
 export interface AccountUser {
@@ -381,6 +382,10 @@ export interface AccountProvider {
   /** Admin: Bögen nach Stand (50 je Seite, `before` = Zeit des letzten Eintrags), Stand setzen, Zahl der offenen */
   modFeedbackList(state: FeedbackStatus | 'all', before?: string): Promise<ModFeedback[]>;
   modFeedbackSetStatus(id: string, status: FeedbackStatus, note?: string): Promise<void>;
+  /** Admin: einmal antworten (nur bei „Rückmeldung erwünscht“); die Person bekommt eine Mitteilung ohne Text */
+  modFeedbackReply(id: string, answer: string): Promise<void>;
+  /** eigene Bögen mit Antwort */
+  myFeedback(): Promise<OwnFeedback[]>;
   /** fehlt die Funktion noch oder kein Moderator: undefined */
   modFeedbackOpenCount(): Promise<number | undefined>;
   /** Statistiken über einen Zeitraum (nur Zahlen) */

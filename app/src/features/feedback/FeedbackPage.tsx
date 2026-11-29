@@ -1,7 +1,7 @@
 // Feedback-Bogen (Wunsch Nutzer 2026-11-29; Entscheidungen: nur angemeldete Nutzer, ausführlich): Art, Gesamtbewertung,
 // Bewertung je Bereich, Nachricht, Wunsch nach Rückmeldung. Landet im Moderationsbereich (Verwaltung → Feedback).
 // Ohne Anmeldung wird nichts angefragt; der Server begrenzt auf 5 Bögen je Tag und prüft alles selbst.
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { Capacitor } from '@capacitor/core';
 import { de } from '../../i18n/de';
@@ -20,6 +20,7 @@ import {
   feedbackIssue,
   type FeedbackDraft,
   type FeedbackKind,
+  type OwnFeedback,
 } from '../../domain/feedback';
 import { useProviders } from '../../ports/providersContext';
 import { storedUserId } from '../badges/badgeStore';
@@ -28,6 +29,36 @@ import styles from './Feedback.module.css';
 
 const t = de.feedback;
 const KINDS = FEEDBACK_KINDS.map((value) => ({ value, label: t.kinds[value] }));
+const day = (iso: string) =>
+  new Date(iso).toLocaleDateString('de-DE', { dateStyle: 'medium', timeZone: 'Europe/Berlin' });
+
+/** Eigene Bögen mit der Antwort der Moderation (nur Bögen, die es schon gibt) */
+function Mine({ list }: { list: OwnFeedback[] }) {
+  if (list.length === 0) return null;
+  return (
+    <section className={styles.block} aria-labelledby="fb-mine">
+      <h2 id="fb-mine" className={styles.blockTitle}>
+        {t.mine}
+      </h2>
+      <ul className={styles.mine}>
+        {list.map((f) => (
+          <li key={f.id} className={styles.mineItem}>
+            <span className="muted">
+              {t.kinds[f.kind]} · {t.sentOn(day(f.createdAt))}
+            </span>
+            {f.message && <p className={styles.mineText}>{f.message}</p>}
+            {f.reply && (
+              <div className={styles.reply}>
+                <strong>{t.replyFrom}</strong>
+                <p>{f.reply}</p>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function FeedbackPage() {
   const { account } = useProviders();
@@ -36,7 +67,21 @@ export function FeedbackPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [sent, setSent] = useState(false);
+  const [mine, setMine] = useState<OwnFeedback[]>([]);
+  const [tick, setTick] = useState(0);
   const issue = feedbackIssue(draft);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    let live = true;
+    account
+      .myFeedback()
+      .then((l) => live && setMine(l))
+      .catch(() => live && setMine([]));
+    return () => {
+      live = false;
+    };
+  }, [account, signedIn, tick]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -50,6 +95,7 @@ export function FeedbackPage() {
       });
       setSent(true);
       setDraft(emptyFeedback());
+      setTick((n) => n + 1);
     } catch (err) {
       setError(t.errors[feedbackErrorKind(err as Error)]);
     } finally {
@@ -75,6 +121,7 @@ export function FeedbackPage() {
           <Button variant="secondary" onClick={() => setSent(false)}>
             {t.again}
           </Button>
+          <Mine list={mine} />
         </div>
       </Page>
     );
@@ -121,7 +168,7 @@ export function FeedbackPage() {
           />
           <span className={`muted ${styles.counter}`}>{t.counter(draft.message.length, FEEDBACK_MAX)}</span>
         </div>
-        <label className={styles.reply}>
+        <label className={styles.replyCheck}>
           <input
             type="checkbox"
             checked={draft.wantsReply}
@@ -135,6 +182,7 @@ export function FeedbackPage() {
           {busy ? t.sending : t.send}
         </Button>
       </form>
+      <Mine list={mine} />
     </Page>
   );
 }

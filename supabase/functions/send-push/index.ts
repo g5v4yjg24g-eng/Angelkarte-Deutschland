@@ -47,6 +47,7 @@ type Kind =
   | "spot_link_accepted"
   | "report_new"
   | "feedback_new"
+  | "feedback_reply"
   | "session_pause"
   | "session_resume"
   | "session_end"
@@ -219,6 +220,13 @@ function message(
         title: "Neues Feedback",
         body: `${FEEDBACK_KINDS[excerpt ?? ""] ?? "Feedback"} – bitte im Admin-Bereich ansehen.`,
         path: "/moderation/verwaltung/feedback",
+      };
+    // Antwort auf Feedback: ohne Antworttext (der steht nur in der App)
+    case "feedback_reply":
+      return {
+        title: "Fangpunkt",
+        body: "Wir haben auf dein Feedback geantwortet.",
+        path: "/mehr/feedback",
       };
     case "test":
       return {

@@ -41,7 +41,7 @@ import { parseModAlertSummary } from '../domain/modAlerts';
 import { ACCOUNT_STORAGE_KEY, AccountError, type AccountProvider, type AccountUser } from '../ports/account';
 import { parseCurrentRules, parseRulesHistory } from '../domain/communityRules';
 import { parseAppealInfo, parseModAppeals } from '../domain/appeals';
-import { cleanAreas, parseModFeedback } from '../domain/feedback';
+import { cleanAreas, parseModFeedback, parseOwnFeedback } from '../domain/feedback';
 import {
   parseBlockedNames,
   parseModLogItems,
@@ -1137,6 +1137,16 @@ export function supabaseAccount(
         await get()
       ).rpc('mod_feedback_set_status', { item: id, new_status: status, note: note ?? null });
       if (error) fail(error);
+    },
+    async modFeedbackReply(id, answer) {
+      const { error } = await (await get()).rpc('mod_feedback_reply', { item: id, answer });
+      if (error) fail(error);
+    },
+    async myFeedback() {
+      const { data, error } = await (await get()).rpc('my_feedback');
+      // Funktion (noch) nicht eingespielt: keine Liste, kein Fehler
+      if (error) return [];
+      return parseOwnFeedback(data as unknown[] | null);
     },
     async modFeedbackOpenCount() {
       const { data, error } = await (await get()).rpc('mod_feedback_open_count');

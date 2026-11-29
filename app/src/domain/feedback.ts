@@ -10,6 +10,7 @@ export const FEEDBACK_AREAS = ['map', 'catchbook', 'weather', 'sessions', 'feed'
 export type FeedbackArea = (typeof FEEDBACK_AREAS)[number];
 
 export const FEEDBACK_MAX = 2000;
+export const REPLY_MAX = 500;
 export type Stars = 1 | 2 | 3 | 4 | 5;
 export type FeedbackPlatform = 'ios-app' | 'web';
 
@@ -78,6 +79,44 @@ export interface ModFeedback {
   userId: string;
   userName?: string | undefined;
   username?: string | undefined;
+  reply?: string | undefined;
+  repliedAt?: string | undefined;
+  repliedByName?: string | undefined;
+}
+
+/** Antwort prüfen (wie auf dem Server: 1–500 Zeichen) */
+export function replyIssue(text: string): 'empty' | 'long' | undefined {
+  const n = text.trim().length;
+  if (n === 0) return 'empty';
+  if (n > REPLY_MAX) return 'long';
+  return undefined;
+}
+
+/** Kann geantwortet werden? Nur bei Wunsch nach Rückmeldung und solange noch keine Antwort da ist */
+export const canReply = (f: Pick<ModFeedback, 'wantsReply' | 'reply'>) => f.wantsReply && f.reply === undefined;
+
+export function replyErrorKind(
+  e: { message?: string } | undefined,
+): 'alreadyReplied' | 'noReplyWanted' | 'badReply' | 'notFound' | 'offline' | 'unknown' {
+  const m = (e?.message ?? '').toLowerCase();
+  if (m.includes('already_replied')) return 'alreadyReplied';
+  if (m.includes('no_reply_wanted')) return 'noReplyWanted';
+  if (m.includes('bad_reply')) return 'badReply';
+  if (m.includes('not_found')) return 'notFound';
+  if (m.includes('fetch') || m.includes('network')) return 'offline';
+  return 'unknown';
+}
+
+/** Eigener Bogen mit Antwort (my_feedback) */
+export interface OwnFeedback {
+  id: string;
+  createdAt: string;
+  kind: FeedbackKind;
+  rating?: Stars | undefined;
+  message: string;
+  wantsReply: boolean;
+  reply?: string | undefined;
+  repliedAt?: string | undefined;
 }
 
 const stars = z.number().int().min(1).max(5);
@@ -99,6 +138,9 @@ const Row = z.object({
   user_id: z.string(),
   user_name: opt,
   user_username: opt,
+  reply: opt,
+  replied_at: opt,
+  replied_by_name: opt,
 });
 
 /** Zeilen von mod_feedback_list; Unbrauchbares wird übersprungen */
@@ -130,6 +172,41 @@ export function parseModFeedback(rows: readonly unknown[] | null | undefined): M
       userId: d.user_id,
       userName: d.user_name ?? undefined,
       username: d.user_username ?? undefined,
+      reply: d.reply ?? undefined,
+      repliedAt: d.replied_at ?? undefined,
+      repliedByName: d.replied_by_name ?? undefined,
+    });
+  }
+  return out;
+}
+
+const OwnRow = z.object({
+  id: z.string(),
+  created_at: z.string(),
+  kind: z.enum(FEEDBACK_KINDS),
+  rating: stars.nullable().optional(),
+  message: z.string().nullable().optional(),
+  wants_reply: z.boolean().nullable().optional(),
+  reply: opt,
+  replied_at: opt,
+});
+
+/** Zeilen von my_feedback; Unbrauchbares wird übersprungen */
+export function parseOwnFeedback(rows: readonly unknown[] | null | undefined): OwnFeedback[] {
+  const out: OwnFeedback[] = [];
+  for (const r of rows ?? []) {
+    const p = OwnRow.safeParse(r);
+    if (!p.success) continue;
+    const d = p.data;
+    out.push({
+      id: d.id,
+      createdAt: d.created_at,
+      kind: d.kind,
+      rating: (d.rating ?? undefined) as Stars | undefined,
+      message: d.message ?? '',
+      wantsReply: d.wants_reply === true,
+      reply: d.reply ?? undefined,
+      repliedAt: d.replied_at ?? undefined,
     });
   }
   return out;

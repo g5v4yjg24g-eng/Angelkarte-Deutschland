@@ -1021,6 +1021,9 @@ async function fakeSupabase(
           note: null,
           handled_at: null,
           handled_by_name: null,
+          reply: null,
+          replied_at: null,
+          replied_by_name: null,
           user_id: 'u-kevin',
           user_name: 'Kevin',
           user_username: 'kevin',
@@ -1047,6 +1050,39 @@ async function fakeSupabase(
           handled_at: b.new_status === 'open' ? null : '2026-11-29T12:00:00Z',
         });
         return route.fulfill({ status: 204 });
+      }
+      case 'POST /rest/v1/rpc/mod_feedback_reply': {
+        if (!mod.moderator) return json(route, { code: 'P0001', message: 'not_moderator' }, 400);
+        const b = req.postDataJSON() as { item: string; answer: string };
+        const f = mod.feedback.find((x) => x['id'] === b.item);
+        if (!f) return json(route, { code: 'P0001', message: 'not_found' }, 400);
+        if (!f['wants_reply']) return json(route, { code: 'P0001', message: 'no_reply_wanted' }, 400);
+        if (f['reply']) return json(route, { code: 'P0001', message: 'already_replied' }, 400);
+        if (!b.answer.trim() || b.answer.length > 500) return json(route, { code: 'P0001', message: 'bad_reply' }, 400);
+        Object.assign(f, {
+          reply: b.answer,
+          replied_at: '2026-11-30T09:00:00Z',
+          replied_by_name: 'Kevin',
+          status: 'done',
+        });
+        return route.fulfill({ status: 204 });
+      }
+      case 'POST /rest/v1/rpc/my_feedback': {
+        return json(
+          route,
+          mod.feedback
+            .filter((f) => f['user_id'] === 'u-kevin')
+            .map((f) => ({
+              id: f['id'],
+              created_at: f['created_at'],
+              kind: f['kind'],
+              rating: f['rating'],
+              message: f['message'],
+              wants_reply: f['wants_reply'],
+              reply: f['reply'],
+              replied_at: f['replied_at'],
+            })),
+        );
       }
       case 'POST /rest/v1/rpc/mod_feedback_open_count': {
         if (!mod.moderator) return json(route, { code: 'P0001', message: 'not_moderator' }, 400);
@@ -6317,5 +6353,67 @@ test('FDB-2: Feedback in der Verwaltung – Zahl, Bogen mit Bewertungen, Stand u
   await expect(page.getByRole('listitem').filter({ hasText: 'Mehr Gewässerfotos bitte.' })).toContainText(
     'Zuletzt: Kevin',
   );
+  expect(errors).toEqual([]);
+});
+
+test('FDB-3: Antwort auf Feedback – Schnellantwort in der Verwaltung, die Person liest sie unter „Dein Feedback“', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  const calls = await fakeSupabase(page);
+  calls.mod.moderator = true;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signInWithProfile(page, 'kevin');
+
+  // zwei Bögen: einer mit, einer ohne Wunsch nach Rückmeldung
+  for (const [text, wants] of [
+    ['Bitte einen Dunkelmodus', true],
+    ['Alles gut so', false],
+  ] as const) {
+    await page.goto('/mehr/feedback');
+    await waitForApp(page);
+    await page.getByRole('textbox', { name: 'Deine Nachricht' }).fill(text);
+    if (wants) await page.getByRole('checkbox', { name: 'Rückmeldung erwünscht' }).check();
+    await page.getByRole('button', { name: 'Abschicken' }).click();
+    await expect(page.getByText('Danke! Dein Feedback ist bei uns angekommen.')).toBeVisible();
+  }
+  await expect(page.getByText('Antwort von Fangpunkt')).toHaveCount(0);
+
+  await page.goto('/moderation/verwaltung/feedback');
+  const noWish = page.getByRole('listitem').filter({ hasText: 'Alles gut so' });
+  await expect(noWish).toBeVisible();
+  await expect(noWish.getByRole('button', { name: 'Antworten' })).toHaveCount(0);
+  const wish = page.getByRole('listitem').filter({ hasText: 'Bitte einen Dunkelmodus' });
+  const send = wish.getByRole('button', { name: 'Antworten', exact: true });
+  await expect(send).toBeDisabled();
+  await wish.getByRole('button', { name: 'Kommt in einer der nächsten Versionen.' }).click();
+  await expect(wish.getByRole('textbox', { name: /Antwort an die Person/ })).toHaveValue(
+    'Kommt in einer der nächsten Versionen.',
+  );
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  }
+  await send.click();
+  await expect(page.getByText('Antwort gesendet. Die Person bekommt eine Mitteilung.')).toBeVisible();
+  expect(calls.mod.feedback.find((f) => f['message'] === 'Bitte einen Dunkelmodus')).toMatchObject({
+    reply: 'Kommt in einer der nächsten Versionen.',
+    status: 'done',
+  });
+  // beantwortet: Antwort steht da, keine zweite Antwort möglich
+  await page.getByRole('radio', { name: 'Alle' }).check();
+  const done = page.getByRole('listitem').filter({ hasText: 'Bitte einen Dunkelmodus' });
+  await expect(done).toContainText('Antwort: Kommt in einer der nächsten Versionen.');
+  await expect(done.getByRole('button', { name: 'Antworten', exact: true })).toHaveCount(0);
+
+  // die Person liest die Antwort
+  await page.goto('/mehr/feedback');
+  await waitForApp(page);
+  const mine = page.getByRole('region', { name: 'Dein Feedback' });
+  await expect(mine).toContainText('Bitte einen Dunkelmodus');
+  await expect(mine).toContainText('Antwort von Fangpunkt');
+  await expect(mine).toContainText('Kommt in einer der nächsten Versionen.');
+  await expect(mine.getByRole('listitem').filter({ hasText: 'Alles gut so' })).not.toContainText('Antwort von Fangpunkt');
   expect(errors).toEqual([]);
 });

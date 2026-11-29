@@ -9,6 +9,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     items: [
       'Feedback: Unter Mehr → Feedback geben kannst du uns Lob, Ideen und Fehler schicken, mit Sternen für Fangpunkt und für einzelne Bereiche.',
       'Konto: Zum Abschicken brauchst du ein Konto. App-Version und Gerät werden mitgeschickt, sonst nichts.',
+      'Antwort: Wenn du „Rückmeldung erwünscht“ ankreuzt, kannst du eine Antwort bekommen. Du erfährst es per Mitteilung und liest sie unter Feedback geben → Dein Feedback.',
     ],
   },
   {

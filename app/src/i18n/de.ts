@@ -667,6 +667,10 @@ export const de = {
     sending: 'Wird gesendet …',
     thanks: 'Danke! Dein Feedback ist bei uns angekommen.',
     again: 'Noch etwas senden',
+    mine: 'Dein Feedback',
+    sentOn: (d: string) => `Gesendet am ${d}`,
+    replyFrom: 'Antwort von Fangpunkt',
+    loadMineError: 'Deine bisherigen Bögen konnten nicht geladen werden.',
     errors: {
       tooMany: 'Du hast heute schon mehrere Bögen geschickt. Versuch es morgen wieder.',
       banned: 'Mit diesem Konto geht das gerade nicht.',
@@ -2847,6 +2851,7 @@ export const de = {
       session_pause: () => 'macht Pause in der gemeinsamen Session.',
       session_resume: () => 'angelt in der gemeinsamen Session weiter.',
       session_end: () => 'beendet die gemeinsame Session.',
+      feedback_reply: () => 'hat auf dein Feedback geantwortet.',
       session_invite: (x?: string) =>
         x ? `lädt dich zur Session „${x}“ ein.` : 'lädt dich zu einer gemeinsamen Session ein.',
       session_joined: (x?: string) =>
@@ -3306,6 +3311,26 @@ export const de = {
       saved: 'Gespeichert.',
       openUser: 'Konto ansehen',
       more: 'Weitere laden',
+      replyLabel: 'Antwort an die Person (sie liest sie in der App)',
+      replyCount: (n: number, max: number) => `${n} von ${max} Zeichen`,
+      quickTitle: 'Schnellantworten',
+      quick: [
+        'Danke, ist notiert.',
+        'Kommt in einer der nächsten Versionen.',
+        'Ist behoben – bitte die App aktualisieren.',
+      ],
+      sendReply: 'Antworten',
+      replied: (name: string, d: string) => `Beantwortet von ${name}, ${d}`,
+      replyShown: (text: string) => `Antwort: ${text}`,
+      replySent: 'Antwort gesendet. Die Person bekommt eine Mitteilung.',
+      replyErrors: {
+        alreadyReplied: 'Dieser Bogen ist schon beantwortet.',
+        noReplyWanted: 'Die Person wünscht keine Rückmeldung.',
+        badReply: 'Die Antwort muss 1 bis 500 Zeichen lang sein.',
+        notFound: 'Den Bogen gibt es nicht mehr.',
+        offline: 'Keine Verbindung. Versuch es gleich noch einmal.',
+        unknown: 'Das hat nicht geklappt. Versuch es gleich noch einmal.',
+      },
     },
     appeals: {
       title: 'Einsprüche',

@@ -9,7 +9,15 @@ import { TextArea } from '../../../design/components/Field';
 import { Notice } from '../../../design/components/Notice';
 import { SegmentedControl } from '../../../design/components/SegmentedControl';
 import { Toast } from '../../../design/components/Toast';
-import { FEEDBACK_AREAS, type FeedbackStatus, type ModFeedback } from '../../../domain/feedback';
+import {
+  FEEDBACK_AREAS,
+  REPLY_MAX,
+  canReply,
+  replyErrorKind,
+  replyIssue,
+  type FeedbackStatus,
+  type ModFeedback,
+} from '../../../domain/feedback';
 import { useProviders } from '../../../ports/providersContext';
 import { ADMIN_BASE, adminUser } from './adminPaths';
 import { modDate, modErrorText } from './modErrors';
@@ -22,13 +30,32 @@ const FILTERS = (['open', 'in_progress', 'done', 'all'] as const).map((value) =>
   label: t.states[value],
 }));
 
-function Item({ item, onSet }: { item: ModFeedback; onSet: (s: FeedbackStatus, note: string) => Promise<void> }) {
+function Item({
+  item,
+  onSet,
+  onReply,
+}: {
+  item: ModFeedback;
+  onSet: (s: FeedbackStatus, note: string) => Promise<void>;
+  onReply: (text: string) => Promise<string | undefined>;
+}) {
   const [note, setNote] = useState(item.note ?? '');
+  const [answer, setAnswer] = useState('');
+  const [replyError, setReplyError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const set = async (s: FeedbackStatus) => {
     setBusy(true);
     try {
       await onSet(s, note);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const sendReply = async () => {
+    setBusy(true);
+    setReplyError(undefined);
+    try {
+      setReplyError(await onReply(answer));
     } finally {
       setBusy(false);
     }
@@ -63,6 +90,37 @@ function Item({ item, onSet }: { item: ModFeedback; onSet: (s: FeedbackStatus, n
       {item.wantsReply && <span className={styles.tag}>{t.wantsReply}</span>}
       {item.handledAt && item.status !== 'open' && (
         <span className="muted">{t.handled(item.handledByName ?? '–', modDate(item.handledAt))}</span>
+      )}
+      {item.reply && (
+        <>
+          <p className={styles.quote}>{t.replyShown(item.reply)}</p>
+          {item.repliedAt && (
+            <span className="muted">{t.replied(item.repliedByName ?? '–', modDate(item.repliedAt))}</span>
+          )}
+        </>
+      )}
+      {canReply(item) && (
+        <div className={styles.form}>
+          <TextArea
+            label={t.replyLabel}
+            rows={3}
+            maxLength={REPLY_MAX}
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+          />
+          <span className={`muted ${styles.small}`}>{t.replyCount(answer.length, REPLY_MAX)}</span>
+          <div className={styles.buttons} role="group" aria-label={t.quickTitle}>
+            {t.quick.map((q) => (
+              <Button key={q} variant="secondary" disabled={busy} onClick={() => setAnswer(q)}>
+                {q}
+              </Button>
+            ))}
+          </div>
+          {replyError && <Notice tone="error">{replyError}</Notice>}
+          <Button disabled={busy || !!replyIssue(answer)} onClick={() => void sendReply()}>
+            {t.sendReply}
+          </Button>
+        </div>
       )}
       <TextArea label={t.note} rows={2} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
       <div className={styles.buttons}>
@@ -126,6 +184,17 @@ export function FeedbackAdminPage() {
       setToast(modErrorText(e));
     }
   };
+  /** liefert eine Fehlermeldung oder undefined bei Erfolg */
+  const reply = async (id: string, text: string): Promise<string | undefined> => {
+    try {
+      await account.modFeedbackReply(id, text.trim());
+      setToast(t.replySent);
+      await load(filter);
+      return undefined;
+    } catch (e) {
+      return t.replyErrors[replyErrorKind(e as Error)];
+    }
+  };
   const loadMore = async () => {
     const last = all?.[all.length - 1];
     if (!last) return;
@@ -146,7 +215,12 @@ export function FeedbackAdminPage() {
       {all && all.length > 0 && (
         <ul className={styles.list}>
           {all.map((f) => (
-            <Item key={`${f.id}-${f.status}-${f.note ?? ''}`} item={f} onSet={(s, n) => setStatus(f.id, s, n)} />
+            <Item
+              key={`${f.id}-${f.status}-${f.note ?? ''}-${f.reply ?? ''}`}
+              item={f}
+              onSet={(s, n) => setStatus(f.id, s, n)}
+              onReply={(text) => reply(f.id, text)}
+            />
           ))}
         </ul>
       )}

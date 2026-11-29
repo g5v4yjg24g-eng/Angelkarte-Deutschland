@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canReply,
   cleanAreas,
   emptyFeedback,
   feedbackErrorKind,
   feedbackIssue,
   parseModFeedback,
+  parseOwnFeedback,
+  replyErrorKind,
+  replyIssue,
   toggleStars,
 } from './feedback';
 
@@ -55,5 +59,27 @@ describe('Feedback-Bogen (FDB)', () => {
     const list = parseModFeedback([row, { ...row, id: 'f2', kind: 'spam' }, null]);
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ id: 'f1', rating: 4, areas: { map: 5 }, wantsReply: true, username: 'bert' });
+  });
+
+  it('Antwort: 1–500 Zeichen, nur bei Wunsch und einmal', () => {
+    expect(replyIssue('  ')).toBe('empty');
+    expect(replyIssue('Danke')).toBeUndefined();
+    expect(replyIssue('a'.repeat(501))).toBe('long');
+    expect(canReply({ wantsReply: true, reply: undefined })).toBe(true);
+    expect(canReply({ wantsReply: false, reply: undefined })).toBe(false);
+    expect(canReply({ wantsReply: true, reply: 'Hallo' })).toBe(false);
+    expect(replyErrorKind(new Error('already_replied'))).toBe('alreadyReplied');
+    expect(replyErrorKind(new Error('no_reply_wanted'))).toBe('noReplyWanted');
+    expect(replyErrorKind(new Error('x'))).toBe('unknown');
+  });
+
+  it('eigene Bögen mit Antwort lesen', () => {
+    const list = parseOwnFeedback([
+      { id: 'a', created_at: '2026-11-29T10:00:00Z', kind: 'idea', rating: null, message: 'Hi', wants_reply: true, reply: 'Danke', replied_at: '2026-11-30T10:00:00Z' },
+      { id: 'b', created_at: '2026-11-28T10:00:00Z', kind: 'nope' },
+    ]);
+    expect(list).toEqual([
+      { id: 'a', createdAt: '2026-11-29T10:00:00Z', kind: 'idea', rating: undefined, message: 'Hi', wantsReply: true, reply: 'Danke', repliedAt: '2026-11-30T10:00:00Z' },
+    ]);
   });
 });

@@ -243,4 +243,21 @@ describe('Spot-Angebote in den Mitteilungen (SPOT-6)', () => {
     expect(list.map((x) => x.kind)).toEqual(['spot_link', 'spot_link_accepted']);
     expect(list[0]?.inviteStatus).toBe('invited');
   });
+
+  it('Antwort auf Feedback: zeigt „Fangpunkt“ statt der eigenen Person und führt zur Feedback-Seite', () => {
+    const [n] = parseNotifications([
+      {
+        id: 'n1',
+        kind: 'feedback_reply',
+        actor_id: 'me',
+        actor_username: 'kevin',
+        actor_display_name: 'Kevin',
+        ref: 'fb-1',
+        created_at: '2026-11-30T09:00:00Z',
+        is_read: false,
+      },
+    ]);
+    expect(n).toMatchObject({ kind: 'feedback_reply', username: 'Fangpunkt', displayName: 'Fangpunkt' });
+    expect(n && notificationPath(n)).toBe('/mehr/feedback');
+  });
 });

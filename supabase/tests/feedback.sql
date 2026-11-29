@@ -78,3 +78,44 @@ reset role;
 -- Konto löschen entfernt die Bögen
 delete from auth.users where id = '00000000-0000-0000-0000-0000000000b1';
 select 'Nach Kontolöschung', count(*) from public.feedback;
+
+-- ---------------------------------------------------------------------------------------------------------
+-- Antworten (Variante A): zwei neue Konten, eins mit Gerät
+insert into auth.users(id) values ('00000000-0000-0000-0000-0000000000d1'),('00000000-0000-0000-0000-0000000000d2');
+insert into public.profiles(id, username, display_name) values
+  ('00000000-0000-0000-0000-0000000000d1','dora','Dora'),('00000000-0000-0000-0000-0000000000d2','dirk','Dirk');
+insert into public.push_devices(user_id, token) values ('00000000-0000-0000-0000-0000000000d1', repeat('d', 64));
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d1',false) \g /dev/null
+select 'D1 mit Wunsch', t($q$ select (public.submit_feedback('idea', 5, '{}', 'Bitte Dunkelmodus', true, '1', 'web') is not null)::text $q$);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d2',false) \g /dev/null
+select 'D2 ohne Wunsch', t($q$ select (public.submit_feedback('praise', 5, '{}', 'Super', false, '1', 'web') is not null)::text $q$);
+reset role;
+delete from public.push_outbox where kind = 'feedback_new';
+
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000a1',false) \g /dev/null
+select 'Antwort ohne Wunsch', t($q$ select public.mod_feedback_reply((select id from public.mod_feedback_list('all') where user_username = 'dirk'), 'Danke')::text $q$);
+select 'Antwort leer', t($q$ select public.mod_feedback_reply((select id from public.mod_feedback_list('all') where user_username = 'dora'), '   ')::text $q$);
+select 'Antwort zu lang', t($q$ select public.mod_feedback_reply((select id from public.mod_feedback_list('all') where user_username = 'dora'), repeat('a', 501))::text $q$);
+select 'Antwort unbekannt', t($q$ select public.mod_feedback_reply('00000000-0000-0000-0000-000000000000', 'Hallo')::text $q$);
+select 'Antwort', t($q$ select public.mod_feedback_reply((select id from public.mod_feedback_list('all') where user_username = 'dora'), '  Kommt in einer der nächsten Versionen.  ')::text $q$);
+select 'Zweite Antwort', t($q$ select public.mod_feedback_reply((select id from public.mod_feedback_list('all') where user_username = 'dora'), 'Nochmal')::text $q$);
+select 'Liste mit Antwort', t($q$ select concat_ws(' | ', status, reply, replied_by_name, handled_by_name) from public.mod_feedback_list('all') where user_username = 'dora' $q$);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000b1',false) \g /dev/null
+select 'Normal: antworten', t($q$ select public.mod_feedback_reply('00000000-0000-0000-0000-000000000000', 'Hallo')::text $q$);
+reset role;
+-- Mitteilung: Eintrag und Push ohne Antworttext, Auslöser ist die Person selbst
+select 'Eintrag', count(*), string_agg(distinct kind, ','), bool_and(actor = user_id), bool_and(excerpt is null) from public.notifications where kind = 'feedback_reply';
+select 'Push', count(*), bool_and(user_id = '00000000-0000-0000-0000-0000000000d1'), bool_and(excerpt is null) from public.push_outbox where kind = 'feedback_reply';
+
+-- Eigene Bögen: mit Antwort, ohne Notiz/Stand der anderen
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d1',false) \g /dev/null
+select 'Meine Bögen', t($q$ select concat_ws(' | ', kind, message, wants_reply, reply) from public.my_feedback() $q$);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d2',false) \g /dev/null
+select 'Meine Bögen D2', t($q$ select concat_ws(' | ', kind, message, coalesce(reply, '∅')) from public.my_feedback() $q$);
+reset role;
+set role anon;
+select 'Gast: eigene Bögen', t($q$ select count(*)::text from public.my_feedback() $q$);
+reset role;

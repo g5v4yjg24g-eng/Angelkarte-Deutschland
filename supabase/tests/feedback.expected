@@ -36,3 +36,18 @@ Normal: Stand setzen|FEHLER: not_moderator
 Normal: Zahl|FEHLER: not_moderator
 Gast: abschicken|FEHLER: permission denied for function submit_feedback
 Nach Kontolöschung|0
+D1 mit Wunsch|true
+D2 ohne Wunsch|true
+Antwort ohne Wunsch|FEHLER: no_reply_wanted
+Antwort leer|FEHLER: bad_reply
+Antwort zu lang|FEHLER: bad_reply
+Antwort unbekannt|FEHLER: not_found
+Antwort|
+Zweite Antwort|FEHLER: already_replied
+Liste mit Antwort|done | Kommt in einer der nächsten Versionen. | Anna | Anna
+Normal: antworten|FEHLER: not_moderator
+Eintrag|1|feedback_reply|t|t
+Push|1|t|t
+Meine Bögen|idea | Bitte Dunkelmodus | t | Kommt in einer der nächsten Versionen.
+Meine Bögen D2|praise | Super | ∅
+Gast: eigene Bögen|FEHLER: permission denied for function my_feedback
