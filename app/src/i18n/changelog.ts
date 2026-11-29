@@ -4,6 +4,14 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-13',
+    title: 'Feedback geben',
+    items: [
+      'Feedback: Unter Mehr → Feedback geben kannst du uns Lob, Ideen und Fehler schicken, mit Sternen für Fangpunkt und für einzelne Bereiche.',
+      'Konto: Zum Abschicken brauchst du ein Konto. App-Version und Gerät werden mitgeschickt, sonst nichts.',
+    ],
+  },
+  {
     id: '2026-12-31-12',
     title: 'Deadbait-Posenmontage',
     items: ['Montagen: Neu ist die Deadbait-Posenmontage mit totem Köderfisch, Laufpose, Stahlvorfach und zwei Drillingen, Schritt für Schritt animiert.'],

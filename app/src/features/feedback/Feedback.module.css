@@ -1,0 +1,88 @@
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+.block {
+  display: grid;
+  gap: var(--space-2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.block legend,
+.blockTitle {
+  font-weight: 700;
+  padding: 0;
+  margin: 0;
+}
+.areas {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--touch);
+}
+.stars {
+  display: flex;
+  gap: var(--space-1);
+}
+.stars button {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+}
+.stars svg {
+  width: 28px;
+  height: 28px;
+}
+.starsSmall button {
+  width: 36px;
+  height: var(--touch);
+}
+.starsSmall svg {
+  width: 22px;
+  height: 22px;
+}
+.starOn svg {
+  fill: var(--color-accent);
+  stroke: var(--color-accent);
+}
+.starOff svg {
+  fill: none;
+  stroke: var(--color-text-muted);
+}
+.counter {
+  text-align: right;
+  font-size: var(--text-sm);
+}
+.reply {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch);
+}
+.reply input {
+  width: 22px;
+  height: 22px;
+}
+.meta {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.done {
+  display: grid;
+  gap: var(--space-4);
+}

@@ -47,6 +47,12 @@ import type {
 } from '../domain/modTools';
 import type { CommunityRules, RulesVersion } from '../domain/communityRules';
 import type { AppealInfo, AppealStatus, ModAppeal } from '../domain/appeals';
+import type {
+  FeedbackDraft,
+  FeedbackPlatform,
+  FeedbackStatus,
+  ModFeedback,
+} from '../domain/feedback';
 
 export interface AccountUser {
   id: string;
@@ -370,6 +376,13 @@ export interface AccountProvider {
   /** Admin: Einsprüche nach Stand; entscheiden (annehmen hebt die Sperre auf, ablehnen braucht eine Begründung) */
   modAppeals(state: AppealStatus | 'all'): Promise<ModAppeal[]>;
   modDecideAppeal(id: string, accept: boolean, note?: string): Promise<void>;
+  /** Feedback-Bogen abschicken (nur angemeldet; Gerät und Version hängt die App an) */
+  submitFeedback(draft: FeedbackDraft, meta: { appVersion: string; platform: FeedbackPlatform }): Promise<void>;
+  /** Admin: Bögen nach Stand (50 je Seite, `before` = Zeit des letzten Eintrags), Stand setzen, Zahl der offenen */
+  modFeedbackList(state: FeedbackStatus | 'all', before?: string): Promise<ModFeedback[]>;
+  modFeedbackSetStatus(id: string, status: FeedbackStatus, note?: string): Promise<void>;
+  /** fehlt die Funktion noch oder kein Moderator: undefined */
+  modFeedbackOpenCount(): Promise<number | undefined>;
   /** Statistiken über einen Zeitraum (nur Zahlen) */
   modStats(days: StatsPeriod): Promise<ModStats | undefined>;
   modResolve(reportId: string, note?: string): Promise<void>;

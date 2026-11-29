@@ -21,6 +21,12 @@ const REPORT_REASONS: Record<string, string> = {
   privacy: "Privatsphäre",
   other: "Sonstiges",
 };
+const FEEDBACK_KINDS: Record<string, string> = {
+  praise: "Lob",
+  idea: "Idee",
+  bug: "Fehler",
+  other: "Sonstiges",
+};
 const SIGNAL_KINDS = ["session_pause", "session_resume", "session_end"];
 
 type Kind =
@@ -40,6 +46,7 @@ type Kind =
   | "spot_link"
   | "spot_link_accepted"
   | "report_new"
+  | "feedback_new"
   | "session_pause"
   | "session_resume"
   | "session_end"
@@ -205,6 +212,13 @@ function message(
         title: "Neue Meldung",
         body: `Grund: ${REPORT_REASONS[excerpt ?? ""] ?? "Sonstiges"} – bitte im Admin-Bereich ansehen.`,
         path: "/moderation/meldungen",
+      };
+    // Feedback-Bogen für Moderatoren: nur die Art, nie die Person oder der Text (excerpt = Art)
+    case "feedback_new":
+      return {
+        title: "Neues Feedback",
+        body: `${FEEDBACK_KINDS[excerpt ?? ""] ?? "Feedback"} – bitte im Admin-Bereich ansehen.`,
+        path: "/moderation/verwaltung/feedback",
       };
     case "test":
       return {

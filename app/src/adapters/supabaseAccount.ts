@@ -41,6 +41,7 @@ import { parseModAlertSummary } from '../domain/modAlerts';
 import { ACCOUNT_STORAGE_KEY, AccountError, type AccountProvider, type AccountUser } from '../ports/account';
 import { parseCurrentRules, parseRulesHistory } from '../domain/communityRules';
 import { parseAppealInfo, parseModAppeals } from '../domain/appeals';
+import { cleanAreas, parseModFeedback } from '../domain/feedback';
 import {
   parseBlockedNames,
   parseModLogItems,
@@ -1109,6 +1110,38 @@ export function supabaseAccount(
         await get()
       ).rpc('mod_decide_appeal', { appeal: id, accept, note: note ?? null });
       if (error) fail(error);
+    },
+    async submitFeedback(draft, meta) {
+      const { error } = await (
+        await get()
+      ).rpc('submit_feedback', {
+        kind: draft.kind,
+        rating: draft.rating ?? null,
+        areas: cleanAreas(draft.areas),
+        message: draft.message.trim(),
+        wants_reply: draft.wantsReply,
+        app_version: meta.appVersion,
+        platform: meta.platform,
+      });
+      if (error) fail(error);
+    },
+    async modFeedbackList(state, before) {
+      const { data, error } = await (
+        await get()
+      ).rpc('mod_feedback_list', { state, before: before ?? null });
+      if (error) fail(error);
+      return parseModFeedback(data as unknown[] | null);
+    },
+    async modFeedbackSetStatus(id, status, note) {
+      const { error } = await (
+        await get()
+      ).rpc('mod_feedback_set_status', { item: id, new_status: status, note: note ?? null });
+      if (error) fail(error);
+    },
+    async modFeedbackOpenCount() {
+      const { data, error } = await (await get()).rpc('mod_feedback_open_count');
+      if (error) return undefined;
+      return typeof data === 'number' ? data : undefined;
     },
     async modStats(days) {
       const { data, error } = await (await get()).rpc('mod_stats', { days });

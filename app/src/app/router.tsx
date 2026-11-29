@@ -121,6 +121,13 @@ export const routes = [
             ),
           },
           {
+            path: 'verwaltung/feedback',
+            lazy: page(
+              () => import('../features/moderation/admin/FeedbackAdminPage'),
+              (m) => m.FeedbackAdminPage,
+            ),
+          },
+          {
             path: 'verwaltung/einsprueche',
             lazy: page(
               () => import('../features/moderation/admin/AppealsAdminPage'),
@@ -395,6 +402,13 @@ export const routes = [
                 lazy: page(
                   () => import('../features/about/PrivacyPage'),
                   (m) => m.PrivacyPage,
+                ),
+              },
+              {
+                path: 'mehr/feedback',
+                lazy: page(
+                  () => import('../features/feedback/FeedbackPage'),
+                  (m) => m.FeedbackPage,
                 ),
               },
               // Einspruch gegen eine Sperre (Link aus der Sperr-Mail, ohne Anmeldung)
