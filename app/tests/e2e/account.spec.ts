@@ -3669,7 +3669,8 @@ test('FEED-7: Fotos wischen und Punkte gedrückt halten – das Karussell folgt 
   expect(await shift()).toBe(0);
 
   // 1) ziehen (Maus wie Finger): weit genug → nächstes Foto, danach zurück
-  const box = (await list.boundingBox())!;
+  const box = await list.boundingBox();
+  if (!box) throw new Error('Karussell nicht sichtbar');
   const y = box.y + box.height / 2;
   await page.mouse.move(box.x + 300, y);
   await page.mouse.down();
