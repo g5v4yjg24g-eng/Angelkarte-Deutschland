@@ -1,9 +1,10 @@
-// Montagen-Katalog (Wunsch Nutzer 2026-10-27): acht gängige Montagen mit Einsatzzweck, alle animiert.
+// Montagen-Katalog (Wunsch Nutzer 2026-10-27): neun gängige Montagen mit Einsatzzweck, alle animiert.
 // Texte in i18n/de.ts (rigs.items), Zeichnungen in rigDiagrams.ts. Inhalte sind redaktionell (Prüfung offen, PLAN.md).
 import type { RigDiagramSpec } from '../../domain/rigs';
 import type { KnotEntry } from './catalog';
 import {
   carolinaDiagram,
+  deadbaitFloatDiagram,
   dropShotDiagram,
   fixedFloatDiagram,
   freeRigDiagram,
@@ -25,7 +26,8 @@ export interface RigEntry {
     | 'runningLedger'
     | 'fixedFloat'
     | 'slidingFloat'
-    | 'hairRig';
+    | 'hairRig'
+    | 'deadbaitFloat';
   /** Pfad in der Adresse */
   slug: string;
   method: RigMethod;
@@ -59,6 +61,13 @@ export const RIGS: readonly RigEntry[] = [
     method: 'float',
     knots: ['perfection'],
     diagram: fixedFloatDiagram,
+  },
+  {
+    id: 'deadbaitFloat',
+    slug: 'deadbait-pose',
+    method: 'float',
+    knots: ['uni'],
+    diagram: deadbaitFloatDiagram,
   },
   {
     id: 'slidingFloat',

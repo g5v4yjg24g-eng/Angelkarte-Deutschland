@@ -4,6 +4,11 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-12',
+    title: 'Deadbait-Posenmontage',
+    items: ['Montagen: Neu ist die Deadbait-Posenmontage mit totem Köderfisch, Laufpose, Stahlvorfach und zwei Drillingen, Schritt für Schritt animiert.'],
+  },
+  {
     id: '2026-12-31-11',
     title: 'Gewässer-Marken',
     items: [
