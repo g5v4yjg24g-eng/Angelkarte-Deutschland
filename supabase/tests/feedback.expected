@@ -1,0 +1,53 @@
+Abschicken|true
+Art falsch|FEHLER: bad_kind
+Sterne falsch|FEHLER: bad_rating
+Bereich unbekannt|FEHLER: bad_areas
+Bereich ohne Zahl|FEHLER: bad_areas
+Bereich 6|FEHLER: bad_areas
+Gerät falsch|FEHLER: bad_platform
+Leer|FEHLER: empty
+Zu lang|FEHLER: too_long
+Nur Sterne|true
+Direkt lesen|FEHLER: permission denied for table feedback
+Direkt schreiben|FEHLER: permission denied for table feedback
+Dritter|true
+Vierter|true
+Fünfter|true
+Sechster|FEHLER: too_many
+Gespeichert|5|ios-app,web|0
+Text gekürzt|Mehr Karten bitte|1.2.3|t|{"map": 5, "weather": 3}
+Mitteilungen|1|feedback_new:idea|t|t
+Gesperrt|FEHLER: banned
+Offen gezählt|5
+Liste offen|5
+Liste mit Namen|Bert bert idea 4 ios-app
+Falscher Filter|FEHLER: bad_state
+In Bearbeitung|
+Stand|in_progress erst prüfen Anna
+Offen danach|4
+Erledigt|
+Notiz bleibt|erst prüfen
+Wieder offen|
+Wieder offen: Bearbeiter leer|∅ ∅
+Falscher Stand|FEHLER: bad_status
+Unbekannt|FEHLER: not_found
+Normal: Liste|FEHLER: not_moderator
+Normal: Stand setzen|FEHLER: not_moderator
+Normal: Zahl|FEHLER: not_moderator
+Gast: abschicken|FEHLER: permission denied for function submit_feedback
+Nach Kontolöschung|0
+D1 mit Wunsch|true
+D2 ohne Wunsch|true
+Antwort ohne Wunsch|FEHLER: no_reply_wanted
+Antwort leer|FEHLER: bad_reply
+Antwort zu lang|FEHLER: bad_reply
+Antwort unbekannt|FEHLER: not_found
+Antwort|
+Zweite Antwort|FEHLER: already_replied
+Liste mit Antwort|done | Kommt in einer der nächsten Versionen. | Anna | Anna
+Normal: antworten|FEHLER: not_moderator
+Eintrag|1|feedback_reply|t|t
+Push|1|t|t
+Meine Bögen|idea | Bitte Dunkelmodus | t | Kommt in einer der nächsten Versionen.
+Meine Bögen D2|praise | Super | ∅
+Gast: eigene Bögen|FEHLER: permission denied for function my_feedback

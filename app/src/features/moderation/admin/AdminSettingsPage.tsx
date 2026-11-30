@@ -1,4 +1,5 @@
 // Admin → Verwaltung: Werkzeuge (Systemnachrichten, Regeln, Namen, Protokoll, Statistik, Rollen, Einsprüche).
+import { useEffect, useState } from 'react';
 import { de } from '../../../i18n/de';
 import { Page, Section } from '../../../design/components/Page';
 import { ListLink } from '../../../design/components/ListLink';
@@ -12,12 +13,22 @@ import {
   ShieldIcon,
   UserIcon,
 } from '../../../design/icons';
+import { useProviders } from '../../../ports/providersContext';
 import { ADMIN_BASE } from './adminPaths';
 import pageStyles from '../../../design/components/Page.module.css';
 
 const t = de.modAdmin.settings;
 
 export function AdminSettingsPage() {
+  const { account } = useProviders();
+  const [openFeedback, setOpenFeedback] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void account.modFeedbackOpenCount().then((n) => live && setOpenFeedback(n ?? 0));
+    return () => {
+      live = false;
+    };
+  }, [account]);
   return (
     <Page title={t.title}>
       <Section title={t.tools}>
@@ -63,6 +74,12 @@ export function AdminSettingsPage() {
             icon={<FeedIcon />}
             title={t.appeals}
             hint={t.appealsHint}
+          />
+          <ListLink
+            to={`${ADMIN_BASE}/verwaltung/feedback`}
+            icon={<MailIcon />}
+            title={t.feedback}
+            hint={t.feedbackHint(openFeedback)}
           />
         </div>
       </Section>

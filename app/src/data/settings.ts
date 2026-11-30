@@ -26,6 +26,8 @@ export interface Settings {
   achievements: Record<string, string>;
   /** Neu erreichte, noch nicht angesehene Stufen (bis die Erfolge-Übersicht geöffnet wird) */
   achievementsNew: string[];
+  /** Fischdex: Arten, die beim letzten Öffnen schon da waren (alles andere gilt als neu); fehlt = noch nie geöffnet */
+  fischdexSeen: string[];
   /** ID des zuletzt gesehenen Neuigkeiten-Eintrags (Fenster „Neu in Fangpunkt“) */
   lastSeenChangelog: string;
   /** Stand der Anleitung (GUIDE_VERSION), den die Person schon gesehen oder übersprungen hat */

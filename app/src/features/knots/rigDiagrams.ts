@@ -323,3 +323,59 @@ export const hairRigDiagram: RigDiagramSpec = {
     part('boilie', 3, 'bait', ellipse(82, 143, 9), { key: 'boilie', x: 8, y: 182, anchor: 'start' }),
   ],
 };
+
+/** Drilling: Öhr bei (x, y), Schaft nach unten, drei Haken mit Spitzen nach oben */
+const treble = (x: number, y: number) =>
+  `${ellipse(x, y, 3.5)} M${x} ${y + 3.5} L${x} ${y + 12} ` +
+  `M${x} ${y + 12} C${x - 8} ${y + 12} ${x - 14} ${y + 17} ${x - 14} ${y + 25} L${x - 11} ${y + 20} ` +
+  `M${x} ${y + 12} C${x + 8} ${y + 12} ${x + 14} ${y + 17} ${x + 14} ${y + 25} L${x + 11} ${y + 20} ` +
+  `M${x} ${y + 12} L${x} ${y + 26}`;
+
+export const deadbaitFloatDiagram: RigDiagramSpec = {
+  width: 400,
+  height: 330,
+  parts: [
+    part('surface', 0, 'context', 'M8 50 L392 50', { key: 'surface', x: 12, y: 42, anchor: 'start' }),
+    part('line', 0, 'line', 'M392 12 L203.5 101 C201 103 200 105 200 107 L200 168', {
+      key: 'main',
+      x: 392,
+      y: 72,
+      anchor: 'end',
+    }),
+    part('stopper', 0, 'stopper', 'M235 81.4 L245 86.1 M238 82.8 L235 74 M242 84.7 L246 76', {
+      key: 'stopper',
+      x: 252,
+      y: 104,
+      anchor: 'start',
+    }),
+    part('bead', 1, 'bead', ellipse(222, 92.3, 5), { key: 'bead', x: 214, y: 118, anchor: 'start' }),
+    part('float', 1, 'float', floatBody(200, 22), { key: 'slidingFloat', x: 184, y: 72, anchor: 'end' }),
+    part('floatTip', 1, 'floatTip', floatTip(200, 22)),
+    part('floatEye', 1, 'hardware', ellipse(200, 103, 3.5)),
+    part('weight', 2, 'weight', ellipse(200, 138, 7, 14), {
+      key: 'oliveWeight',
+      x: 214,
+      y: 143,
+      anchor: 'start',
+    }),
+    part('bead2', 2, 'bead', ellipse(200, 160, 5)),
+    ...swivel('swivel', 2, 200, 184, 'v', { key: 'swivel', x: 214, y: 188, anchor: 'start' }),
+    // Köderfisch zuerst in der Liste: liegt unter den Haken, erscheint aber erst im letzten Schritt
+    part('baitBody', 5, 'bait', 'M154 284 C154 270 176 266 200 266 C222 266 238 272 246 281 C238 291 222 297 200 297 C176 297 154 296 154 284 Z', {
+      key: 'deadbait',
+      x: 200,
+      y: 322,
+      anchor: 'middle',
+    }),
+    part('baitTail', 5, 'bait', 'M244 281 L268 266 L268 296 Z'),
+    part('leader', 3, 'line2', 'M200 196 L200 240.5', { key: 'steelLeader', x: 214, y: 222, anchor: 'start' }),
+    part('treble1', 3, 'hardware', treble(200, 244), { key: 'treble', x: 176, y: 258, anchor: 'end' }),
+    part('leader2', 4, 'line2', 'M203 247 C226 249 240 252 245 255', {
+      key: 'secondLeader',
+      x: 262,
+      y: 250,
+      anchor: 'start',
+    }),
+    part('treble2', 4, 'hardware', treble(246, 259)),
+  ],
+};

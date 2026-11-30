@@ -17,6 +17,8 @@ import { AccountError } from '../../ports/account';
 import { useProviders } from '../../ports/providersContext';
 import type { RemoteAchievements } from '../../domain/sharedAchievements';
 import { AchievementCard } from '../achievements/AchievementCard';
+import { RemoteFischdex } from '../fischdex/RemoteFischdex';
+import type { RemoteDex } from '../../domain/fischdex';
 import { FounderBadge } from '../badges/FounderBadge';
 import { storedUserId } from '../badges/badgeStore';
 import { SafetyMenu } from '../moderation/SafetyMenu';
@@ -91,6 +93,7 @@ export function UserProfilePage() {
   }, [account, userId, posts]);
   // Erfolge (Paket B): nur, wenn die Person sie freigegeben hat – sonst erscheint nichts
   const [achievements, setAchievements] = useState<RemoteAchievements>();
+  const [dex, setDex] = useState<RemoteDex>();
   useEffect(() => {
     if (!userId) return;
     let live = true;
@@ -98,6 +101,10 @@ export function UserProfilePage() {
       .userAchievements(userId)
       .then((a) => live && setAchievements(a))
       .catch(() => live && setAchievements({ visible: false }));
+    account
+      .userDex(userId)
+      .then((d) => live && setDex(d))
+      .catch(() => live && setDex({ visible: false }));
     return () => {
       live = false;
     };
@@ -277,6 +284,7 @@ export function UserProfilePage() {
       </div>
 
       {achievements?.visible && <AchievementCard id="user-achievements" unlocked={achievements.unlocked} />}
+      {dex?.visible && <RemoteFischdex entries={dex.entries} />}
       {isFollowing && highlights.length > 0 && (
         <section className={styles.highlights} aria-labelledby="user-highlights">
           <h2 id="user-highlights">{t.highlightsTitle}</h2>

@@ -1,0 +1,29 @@
+Tabelle direkt lesen|FEHLER: permission denied for table user_dex
+Tabelle direkt schreiben|FEHLER: permission denied for table user_dex
+Standard-Sichtbarkeit|friends
+Hochladen|3
+Zukunft gekappt|true
+Nochmal: früheres Jahr gilt, späteres nicht|2
+Jahre|perch:2025,pike:2024,tench:2026,zander:2026
+Kein Array|FEHLER: bad_entries
+Falsche Kennung|FEHLER: bad_entries
+Falsches Jahr|FEHLER: bad_entries
+Jahr 1999|FEHLER: bad_entries
+Zu viele|FEHLER: bad_entries
+Selbst|perch:2025,pike:2024,tench:2026,zander:2026
+Follower (Standard)|perch:2025,pike:2024,tench:2026,zander:2026
+Bert ohne Arten|-
+Fremder (Standard)|-(verborgen)
+Unbekanntes Konto|0
+Falsche Sichtbarkeit|FEHLER: bad_visibility
+Auf public|
+Fremder (public)|perch:2025,pike:2024,tench:2026,zander:2026
+Blockierende (public)|-(verborgen)
+Auf private|
+Selbst (private)|perch:2025,pike:2024,tench:2026,zander:2026
+Follower (private)|-(verborgen)
+Ohne Profil Sichtbarkeit|FEHLER: no_profile
+Gesperrt hochladen|FEHLER: banned
+Gesperrt sehen (Follower)|-(verborgen)
+Anon lesen|FEHLER: permission denied for function user_dex
+Anon schreiben|FEHLER: permission denied for function set_my_dex

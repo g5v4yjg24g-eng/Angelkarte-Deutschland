@@ -5,9 +5,9 @@ import { KNOTS } from './catalog';
 import { RIG_METHODS, RIGS } from './rigCatalog';
 
 describe('Montagen-Katalog (RIG-2)', () => {
-  it('acht Montagen, eindeutige Adressen, jede Angelart vertreten, Texte vollständig', () => {
-    expect(RIGS).toHaveLength(8);
-    expect(new Set(RIGS.map((r) => r.slug)).size).toBe(8);
+  it('neun Montagen, eindeutige Adressen, jede Angelart vertreten, Texte vollständig', () => {
+    expect(RIGS).toHaveLength(9);
+    expect(new Set(RIGS.map((r) => r.slug)).size).toBe(9);
     for (const m of RIG_METHODS) expect(RIGS.some((r) => r.method === m)).toBe(true);
     for (const r of RIGS) {
       const text = de.rigs.items[r.id];

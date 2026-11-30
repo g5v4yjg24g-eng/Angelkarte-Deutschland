@@ -13,6 +13,7 @@ import {
   InfoIcon,
   KnotIcon,
   LockIcon,
+  MailIcon,
   ParagraphIcon,
   ShieldIcon,
   SlidersIcon,
@@ -85,6 +86,7 @@ export function MorePage() {
       <Section title={t.groupApp}>
         <div className={styles.card}>
           <ListLink to="/mehr/einstellungen" icon={<SlidersIcon />} title={t.settings} />
+          <ListLink to="/mehr/feedback" icon={<MailIcon />} title={t.feedback} />
           <ListLink to="/mehr/datenschutz" icon={<LockIcon />} title={t.privacy} />
           <ListLink to="/mehr/info" icon={<InfoIcon />} title={t.about} />
         </div>

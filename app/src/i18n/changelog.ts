@@ -4,11 +4,33 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-14',
+    title: 'Fischdex',
+    items: [
+      'Fischdex: Im Fangbuch gibt es den neuen Reiter „Fischdex“, ein Album aller Fischarten. Jede Art füllt sich mit deinem ersten Fang. Dein Profil zeigt die letzten Arten.',
+      'Sichtbarkeit: Unter Mehr → Konto → Privatsphäre bestimmst du, wer deinen Fischdex sieht. Andere sehen nur Art und Jahr des ersten Fangs, nie Gewässer, Fotos oder Zahlen.',
+    ],
+  },
+  {
+    id: '2026-12-31-13',
+    title: 'Feedback geben',
+    items: [
+      'Feedback: Unter Mehr → Feedback geben kannst du uns Lob, Ideen und Fehler schicken, mit Sternen für Fangpunkt und für einzelne Bereiche.',
+      'Konto: Zum Abschicken brauchst du ein Konto. App-Version und Gerät werden mitgeschickt, sonst nichts.',
+      'Antwort: Wenn du „Rückmeldung erwünscht“ ankreuzt, kannst du eine Antwort bekommen. Du erfährst es per Mitteilung und liest sie unter Feedback geben → Dein Feedback.',
+    ],
+  },
+  {
+    id: '2026-12-31-12',
+    title: 'Deadbait-Posenmontage',
+    items: ['Montagen: Neu ist die Deadbait-Posenmontage mit totem Köderfisch, Laufpose, Stahlvorfach und zwei Drillingen, Schritt für Schritt animiert.'],
+  },
+  {
     id: '2026-12-31-11',
     title: 'Gewässer-Marken',
     items: [
       'Fisch-Marken: Seen, Flüsse und Teiche haben auf der Karte ein kleines Fisch-Schild, Farbe nach Gewässerart. Antippen öffnet das Gewässer.',
-      'Ausschalten: Unter „Ebenen & Legende“ lässt sich „Gewässer-Marken“ ein- und ausschalten.',
+      'Ausschalten: Unter „Ebenen & Legende“ lässt sich „Gewässer-Marken“ ein- und ausschalten. Startest du eine Session, gehen sie von selbst aus.',
     ],
   },
   {
@@ -22,6 +44,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     items: [
       'Flüssiger: Beiträge mit mehreren Fotos lassen sich jetzt ruckelfrei hin- und herwischen.',
       'Punkte: Die Punkte unter den Fotos kannst du gedrückt halten und bewegen, dann springt das Karussell mit dem Finger von Foto zu Foto.',
+      'Vibration: Beim Wechsel des Fotos vibriert das iPhone kurz, beim Halten der Punkte einmal etwas stärker.',
     ],
   },
   {

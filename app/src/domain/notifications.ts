@@ -20,6 +20,7 @@ export const NOTIFICATION_KINDS = [
   'session_pause',
   'session_resume',
   'session_end',
+  'feedback_reply',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -91,8 +92,9 @@ export function parseNotifications(rows: readonly unknown[] | null | undefined):
       id: r.id,
       kind: r.kind,
       actorId: r.actor_id,
-      username: r.actor_username,
-      displayName: r.actor_display_name,
+      // Antwort auf Feedback: Auslöser ist technisch die Person selbst, gezeigt wird „Fangpunkt“
+      username: r.kind === 'feedback_reply' ? 'Fangpunkt' : r.actor_username,
+      displayName: r.kind === 'feedback_reply' ? 'Fangpunkt' : r.actor_display_name,
       ref: r.ref ?? undefined,
       excerpt: r.excerpt ?? undefined,
       createdAt: r.created_at,
@@ -182,6 +184,8 @@ export function notificationPath(n: AppNotification): string | undefined {
       return '/fangbuch/sessions';
     case 'trip_invite':
       return '/wetter/kalender';
+    case 'feedback_reply':
+      return '/mehr/feedback';
   }
 }
 
