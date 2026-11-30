@@ -2,7 +2,7 @@
 // neu (orange Rand). Mit `onOpen` antippbar (eigene Seite), sonst reine Anzeige (Profil anderer).
 import { de } from '../../i18n/de';
 import { monthYear, type DexCard } from '../../domain/fischdex';
-import { DexFish } from './DexFish';
+import { FishArt } from './FishArt';
 import styles from './Fischdex.module.css';
 
 const t = de.fischdex;
@@ -22,7 +22,7 @@ export function DexTile({
   const cls = [styles.tile, caught ? '' : styles.missing, card.isNew ? styles.isNew : ''].join(' ');
   const body = (
     <>
-      <DexFish caught={caught} size={52} />
+      <FishArt speciesId={card.species.id} caught={caught} size={96} />
       <b>{card.species.de}</b>
       <small>
         {sub}
