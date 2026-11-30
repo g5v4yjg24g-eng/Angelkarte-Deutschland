@@ -197,6 +197,10 @@ async function fakeSupabase(
     achievements: new Map<string, Record<string, unknown>[]>(),
     achUploads: [] as Record<string, string>[],
     achVisibility: 'friends',
+    /** Fischdex (Wunsch Nutzer 2026-11-29): Zeilen von user_dex je Konto, Uploads und eigene Sichtbarkeit */
+    dex: new Map<string, Record<string, unknown>[]>(),
+    dexUploads: [] as { species: string; year: number }[][],
+    dexVisibility: 'friends',
   };
   const posts = new Map<
     string,
@@ -1588,6 +1592,21 @@ async function fakeSupabase(
           route,
           people.achievements.get(author) ?? [{ visible: false, key: null, unlocked_at: null }],
         );
+      }
+      case 'POST /rest/v1/rpc/set_my_dex': {
+        const { entries } = req.postDataJSON() as { entries: { species: string; year: number }[] };
+        people.dexUploads.push(entries);
+        return json(route, entries.length);
+      }
+      case 'POST /rest/v1/rpc/my_dex_visibility':
+        return json(route, people.dexVisibility);
+      case 'POST /rest/v1/rpc/set_my_dex_visibility': {
+        people.dexVisibility = (req.postDataJSON() as { v: string }).v;
+        return route.fulfill({ status: 204 });
+      }
+      case 'POST /rest/v1/rpc/user_dex': {
+        const { author } = req.postDataJSON() as { author: string };
+        return json(route, people.dex.get(author) ?? [{ visible: false, species: null, first_year: null }]);
       }
       case 'POST /rest/v1/rpc/search_users_v2': {
         const { q } = req.postDataJSON() as { q: string };
@@ -6415,5 +6434,96 @@ test('FDB-3: Antwort auf Feedback – Schnellantwort in der Verwaltung, die Pers
   await expect(mine).toContainText('Antwort von Fangpunkt');
   await expect(mine).toContainText('Kommt in einer der nächsten Versionen.');
   await expect(mine.getByRole('listitem').filter({ hasText: 'Alles gut so' })).not.toContainText('Antwort von Fangpunkt');
+  expect(errors).toEqual([]);
+});
+
+test('FDX-2: Fischdex – Arten gehen mit Jahr an den Server, Sichtbarkeit wählbar, im Profil anderer nur wenn freigegeben', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  const calls = await fakeSupabase(page);
+  calls.people.profiles.set('anna', {
+    user_id: 'u-anna',
+    username: 'anna',
+    display_name: 'Anna Hecht',
+    badges: [],
+    relation: 'following',
+    follower_count: 1,
+  });
+  calls.people.profiles.set('fremd', {
+    user_id: 'u-fremd',
+    username: 'fremd',
+    display_name: 'Fremder Angler',
+    badges: [],
+    relation: 'none',
+  });
+  calls.people.dex.set('u-anna', [
+    { visible: true, species: 'pike', first_year: 2025 },
+    { visible: true, species: 'perch', first_year: 2024 },
+  ]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signInWithProfile(page, 'kevin');
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const r = indexedDB.open('fangpunkt');
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    const created = '2025-06-10T08:00:00.000Z';
+    const tx = db.transaction('catches', 'readwrite');
+    tx.objectStore('catches').put({
+      id: 'dex-1',
+      createdAt: created,
+      updatedAt: created,
+      rev: 1,
+      at: '2025-06-10T10:00:00+02:00',
+      tz: 'Europe/Berlin',
+      outcome: 'caught',
+      speciesId: 'perch',
+      speciesCertainty: 'certain',
+      waterSnapshot: { name: 'GEHEIMER See' },
+    });
+    await new Promise((resolve) => (tx.oncomplete = resolve));
+    db.close();
+  });
+  await page.goto('/profil');
+  await waitForApp(page);
+  // nur Art und Jahr gehen hoch – kein Gewässer, keine Position, keine Zahl
+  await expect.poll(() => calls.people.dexUploads.length).toBe(1);
+  expect(calls.people.dexUploads[0]).toEqual([{ species: 'perch', year: 2025 }]);
+  expect(JSON.stringify(calls.people.dexUploads)).not.toContain('GEHEIMER');
+  await page.reload();
+  await waitForApp(page);
+  await page.waitForTimeout(500);
+  expect(calls.people.dexUploads.length).toBe(1);
+
+  // Sichtbarkeit unter Privatsphäre: Standard Follower, „Niemand“ wird sofort gespeichert
+  await page.goto('/mehr/konto/privatsphaere');
+  await waitForApp(page);
+  const choice = page.getByRole('group', { name: 'Wer sieht deinen Fischdex?' });
+  await expect(choice.getByRole('radio', { name: 'Follower' })).toBeChecked();
+  await choice.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await choice.getByRole('radio', { name: 'Niemand' }).click();
+  await expect.poll(() => calls.people.dexVisibility).toBe('private');
+  await expect(page.getByText('Nur du siehst deinen Fischdex.')).toBeVisible();
+
+  // Profil anderer: Fischdex nur, wenn freigegeben
+  await page.goto('/profil/nutzer/anna');
+  await waitForApp(page);
+  const card = page.getByRole('region', { name: /^Fischdex/ });
+  await expect(card).toContainText(/2 von \d+/);
+  await expect(card).toContainText('Hecht');
+  await expect(card).toContainText('seit 2025');
+  await expect(card).not.toContainText('noch offen');
+  await animationsDone(page.locator('body'));
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  }
+  await page.goto('/profil/nutzer/fremd');
+  await expect(page.getByRole('heading', { level: 1, name: 'Fremder Angler' })).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(page.getByRole('region', { name: /^Fischdex/ })).toHaveCount(0);
   expect(errors).toEqual([]);
 });

@@ -13,6 +13,7 @@ import type { TripInvite, TripReply } from '../domain/tripInvites';
 import type { FeedPost } from '../domain/feed';
 import type { ProfileExtrasPayload, PublicProfile, UserHit } from '../domain/userProfile';
 import type { AchVisibility, RemoteAchievements } from '../domain/sharedAchievements';
+import type { RemoteDex } from '../domain/fischdex';
 import type { SharedSpot, ShareSpotInput } from '../domain/sharedSpots';
 import type { RegionCell, ShareWater, Suggestion, SuggestionPrefs } from '../domain/suggestions';
 import type { SpotLink } from '../domain/spotLinks';
@@ -255,6 +256,12 @@ export interface AccountProvider {
   setMyAchievementsVisibility(v: AchVisibility): Promise<void>;
   /** Erfolge einer Person, soweit deren Einstellung es erlaubt */
   userAchievements(userId: string): Promise<RemoteAchievements>;
+  /** Fischdex (Wunsch Nutzer 2026-11-29): eigene Arten mit Jahr des ersten Fangs hochladen (nimmt nur dazu) */
+  setMyDex(entries: { species: string; year: number }[]): Promise<void>;
+  myDexVisibility(): Promise<AchVisibility>;
+  setMyDexVisibility(v: AchVisibility): Promise<void>;
+  /** Fischdex einer Person; visible=false = nicht freigegeben */
+  userDex(userId: string): Promise<RemoteDex>;
   /** Nutzer suchen (ab 3 Zeichen, höchstens 20 Treffer) */
   searchUsers(term: string): Promise<UserHit[]>;
   /** Entdecken (Paket 7c): Beiträge mit „Alle“ von anderen Konten, zuletzt geteilt zuerst; `before` = sharedAt */

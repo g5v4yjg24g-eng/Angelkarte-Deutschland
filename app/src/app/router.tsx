@@ -216,6 +216,13 @@ export const routes = [
                 ),
               },
               {
+                path: 'fangbuch/fischdex',
+                lazy: page(
+                  () => import('../features/fischdex/FischdexPage'),
+                  (m) => m.FischdexPage,
+                ),
+              },
+              {
                 path: 'statistik',
                 lazy: page(
                   () => import('../features/stats/StatsPage'),

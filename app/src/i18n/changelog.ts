@@ -4,6 +4,14 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-14',
+    title: 'Fischdex',
+    items: [
+      'Fischdex: Im Fangbuch gibt es den neuen Reiter „Fischdex“, ein Album aller Fischarten. Jede Art füllt sich mit deinem ersten Fang. Dein Profil zeigt die letzten Arten.',
+      'Sichtbarkeit: Unter Mehr → Konto → Privatsphäre bestimmst du, wer deinen Fischdex sieht. Andere sehen nur Art und Jahr des ersten Fangs, nie Gewässer, Fotos oder Zahlen.',
+    ],
+  },
+  {
     id: '2026-12-31-13',
     title: 'Feedback geben',
     items: [
