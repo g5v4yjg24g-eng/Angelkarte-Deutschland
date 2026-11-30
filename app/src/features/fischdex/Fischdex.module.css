@@ -64,7 +64,7 @@
   align-content: start;
   gap: 2px;
   width: 100%;
-  min-height: 92px;
+  min-height: 112px;
   padding: var(--space-2) var(--space-1);
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-md);
@@ -138,4 +138,22 @@ div.tile {
   font-style: italic;
   color: var(--color-text-muted);
   margin: 0;
+}
+
+.art {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* fehlende Art: graue Silhouette statt Farbe */
+.artMissing {
+  filter: brightness(0) invert(0.34);
+  opacity: 0.55;
+}
+
+.sheetArt {
+  display: grid;
+  place-items: center;
+  padding: var(--space-3) 0 var(--space-1);
 }

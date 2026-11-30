@@ -4,6 +4,13 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-15',
+    title: 'Fischdex mit Bildern',
+    items: [
+      'Bilder: Jede Fischart im Fischdex hat jetzt ihre eigene Zeichnung mit typischer Form, Flossen, Farben und Muster. Noch nicht gefangene Arten bleiben als graue Silhouette.',
+    ],
+  },
+  {
     id: '2026-12-31-14',
     title: 'Fischdex',
     items: [

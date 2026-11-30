@@ -13,6 +13,7 @@ import { setSetting } from '../../data/settings';
 import { DEX_TOTAL, dexCards, monthYear, type DexCard, type DexFilter } from '../../domain/fischdex';
 import { CatchbookTabs } from '../catches/CatchbookTabs';
 import { DexFish } from './DexFish';
+import { FishArt } from './FishArt';
 import { DexTile } from './DexTile';
 import { useFischdex } from './useFischdex';
 import styles from './Fischdex.module.css';
@@ -77,6 +78,9 @@ export function FischdexPage() {
       <Sheet open={!!open} title={open?.species.de ?? ''} onClose={() => setOpen(undefined)}>
         {open && (
           <div className={styles.sheetBody}>
+            <div className={styles.sheetArt}>
+              <FishArt speciesId={open.species.id} caught={!!open.entry} size={240} />
+            </div>
             {open.species.sci && <p className={styles.sci}>{open.species.sci}</p>}
             {open.entry ? (
               <>
