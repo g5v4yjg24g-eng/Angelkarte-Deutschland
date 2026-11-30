@@ -13,6 +13,7 @@ import type { TripInvite, TripReply } from '../domain/tripInvites';
 import type { FeedPost } from '../domain/feed';
 import type { ProfileExtrasPayload, PublicProfile, UserHit } from '../domain/userProfile';
 import type { AchVisibility, RemoteAchievements } from '../domain/sharedAchievements';
+import type { RemoteDex } from '../domain/fischdex';
 import type { SharedSpot, ShareSpotInput } from '../domain/sharedSpots';
 import type { RegionCell, ShareWater, Suggestion, SuggestionPrefs } from '../domain/suggestions';
 import type { SpotLink } from '../domain/spotLinks';
@@ -47,6 +48,13 @@ import type {
 } from '../domain/modTools';
 import type { CommunityRules, RulesVersion } from '../domain/communityRules';
 import type { AppealInfo, AppealStatus, ModAppeal } from '../domain/appeals';
+import type {
+  FeedbackDraft,
+  FeedbackPlatform,
+  FeedbackStatus,
+  ModFeedback,
+  OwnFeedback,
+} from '../domain/feedback';
 
 export interface AccountUser {
   id: string;
@@ -248,6 +256,12 @@ export interface AccountProvider {
   setMyAchievementsVisibility(v: AchVisibility): Promise<void>;
   /** Erfolge einer Person, soweit deren Einstellung es erlaubt */
   userAchievements(userId: string): Promise<RemoteAchievements>;
+  /** Fischdex (Wunsch Nutzer 2026-11-29): eigene Arten mit Jahr des ersten Fangs hochladen (nimmt nur dazu) */
+  setMyDex(entries: { species: string; year: number }[]): Promise<void>;
+  myDexVisibility(): Promise<AchVisibility>;
+  setMyDexVisibility(v: AchVisibility): Promise<void>;
+  /** Fischdex einer Person; visible=false = nicht freigegeben */
+  userDex(userId: string): Promise<RemoteDex>;
   /** Nutzer suchen (ab 3 Zeichen, höchstens 20 Treffer) */
   searchUsers(term: string): Promise<UserHit[]>;
   /** Entdecken (Paket 7c): Beiträge mit „Alle“ von anderen Konten, zuletzt geteilt zuerst; `before` = sharedAt */
@@ -370,6 +384,17 @@ export interface AccountProvider {
   /** Admin: Einsprüche nach Stand; entscheiden (annehmen hebt die Sperre auf, ablehnen braucht eine Begründung) */
   modAppeals(state: AppealStatus | 'all'): Promise<ModAppeal[]>;
   modDecideAppeal(id: string, accept: boolean, note?: string): Promise<void>;
+  /** Feedback-Bogen abschicken (nur angemeldet; Gerät und Version hängt die App an) */
+  submitFeedback(draft: FeedbackDraft, meta: { appVersion: string; platform: FeedbackPlatform }): Promise<void>;
+  /** Admin: Bögen nach Stand (50 je Seite, `before` = Zeit des letzten Eintrags), Stand setzen, Zahl der offenen */
+  modFeedbackList(state: FeedbackStatus | 'all', before?: string): Promise<ModFeedback[]>;
+  modFeedbackSetStatus(id: string, status: FeedbackStatus, note?: string): Promise<void>;
+  /** Admin: einmal antworten (nur bei „Rückmeldung erwünscht“); die Person bekommt eine Mitteilung ohne Text */
+  modFeedbackReply(id: string, answer: string): Promise<void>;
+  /** eigene Bögen mit Antwort */
+  myFeedback(): Promise<OwnFeedback[]>;
+  /** fehlt die Funktion noch oder kein Moderator: undefined */
+  modFeedbackOpenCount(): Promise<number | undefined>;
   /** Statistiken über einen Zeitraum (nur Zahlen) */
   modStats(days: StatsPeriod): Promise<ModStats | undefined>;
   modResolve(reportId: string, note?: string): Promise<void>;

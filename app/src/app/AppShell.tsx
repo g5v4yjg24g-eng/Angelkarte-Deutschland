@@ -16,6 +16,7 @@ import { ProfileExtrasSync } from '../features/profile/ProfileExtrasSync';
 import { AppLinkHandler } from '../features/links/AppLinkHandler';
 import { AchievementSync } from '../features/achievements/AchievementSync';
 import { AchievementUpload } from '../features/achievements/AchievementUpload';
+import { DexUpload } from '../features/fischdex/DexUpload';
 import { WaterShareSync } from '../features/suggestions/WaterShareSync';
 import { LiveActivitySync } from '../features/sessions/liveActivity/LiveActivitySync';
 import { LiveActionSync } from '../features/sessions/liveActivity/LiveActionSync';
@@ -79,6 +80,7 @@ export function RootLayout() {
       <AppLinkHandler />
       <AchievementSync />
       <AchievementUpload />
+      <DexUpload />
       <WaterShareSync />
       <SpotSync />
       <PushSetup />

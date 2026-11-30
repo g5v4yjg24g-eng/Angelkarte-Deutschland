@@ -41,6 +41,8 @@ import { parseModAlertSummary } from '../domain/modAlerts';
 import { ACCOUNT_STORAGE_KEY, AccountError, type AccountProvider, type AccountUser } from '../ports/account';
 import { parseCurrentRules, parseRulesHistory } from '../domain/communityRules';
 import { parseAppealInfo, parseModAppeals } from '../domain/appeals';
+import { cleanAreas, parseModFeedback, parseOwnFeedback } from '../domain/feedback';
+import { parseRemoteDex } from '../domain/fischdex';
 import {
   parseBlockedNames,
   parseModLogItems,
@@ -711,6 +713,24 @@ export function supabaseAccount(
       if (error) fail(error);
       return parseRemoteAchievements(data as unknown[] | null);
     },
+    async setMyDex(entries) {
+      const { error } = await (await get()).rpc('set_my_dex', { entries });
+      if (error) fail(error);
+    },
+    async myDexVisibility() {
+      const { data, error } = await (await get()).rpc('my_dex_visibility');
+      if (error) fail(error);
+      return isAchVisibility(data) ? data : 'friends';
+    },
+    async setMyDexVisibility(v) {
+      const { error } = await (await get()).rpc('set_my_dex_visibility', { v });
+      if (error) fail(error);
+    },
+    async userDex(userId) {
+      const { data, error } = await (await get()).rpc('user_dex', { author: userId });
+      if (error) fail(error);
+      return parseRemoteDex(data as unknown[] | null);
+    },
     async searchUsers(term) {
       const { data, error } = await (await get()).rpc('search_users_v2', { q: term });
       if (error) fail(error);
@@ -1109,6 +1129,48 @@ export function supabaseAccount(
         await get()
       ).rpc('mod_decide_appeal', { appeal: id, accept, note: note ?? null });
       if (error) fail(error);
+    },
+    async submitFeedback(draft, meta) {
+      const { error } = await (
+        await get()
+      ).rpc('submit_feedback', {
+        kind: draft.kind,
+        rating: draft.rating ?? null,
+        areas: cleanAreas(draft.areas),
+        message: draft.message.trim(),
+        wants_reply: draft.wantsReply,
+        app_version: meta.appVersion,
+        platform: meta.platform,
+      });
+      if (error) fail(error);
+    },
+    async modFeedbackList(state, before) {
+      const { data, error } = await (
+        await get()
+      ).rpc('mod_feedback_list', { state, before: before ?? null });
+      if (error) fail(error);
+      return parseModFeedback(data as unknown[] | null);
+    },
+    async modFeedbackSetStatus(id, status, note) {
+      const { error } = await (
+        await get()
+      ).rpc('mod_feedback_set_status', { item: id, new_status: status, note: note ?? null });
+      if (error) fail(error);
+    },
+    async modFeedbackReply(id, answer) {
+      const { error } = await (await get()).rpc('mod_feedback_reply', { item: id, answer });
+      if (error) fail(error);
+    },
+    async myFeedback() {
+      const { data, error } = await (await get()).rpc('my_feedback');
+      // Funktion (noch) nicht eingespielt: keine Liste, kein Fehler
+      if (error) return [];
+      return parseOwnFeedback(data as unknown[] | null);
+    },
+    async modFeedbackOpenCount() {
+      const { data, error } = await (await get()).rpc('mod_feedback_open_count');
+      if (error) return undefined;
+      return typeof data === 'number' ? data : undefined;
     },
     async modStats(days) {
       const { data, error } = await (await get()).rpc('mod_stats', { days });

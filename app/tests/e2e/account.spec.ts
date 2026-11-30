@@ -104,6 +104,8 @@ async function fakeSupabase(
     /** Einsprüche: Schlüssel → Stand; eingegangene Einsprüche */
     appealTokens: new Map<string, { user: string; used: boolean }>(),
     appeals: [] as Record<string, unknown>[],
+    /** Feedback-Bögen (Wunsch Nutzer 2026-11-29) */
+    feedback: [] as Record<string, unknown>[],
   };
   const comments: {
     id: string;
@@ -195,6 +197,10 @@ async function fakeSupabase(
     achievements: new Map<string, Record<string, unknown>[]>(),
     achUploads: [] as Record<string, string>[],
     achVisibility: 'friends',
+    /** Fischdex (Wunsch Nutzer 2026-11-29): Zeilen von user_dex je Konto, Uploads und eigene Sichtbarkeit */
+    dex: new Map<string, Record<string, unknown>[]>(),
+    dexUploads: [] as { species: string; year: number }[][],
+    dexVisibility: 'friends',
   };
   const posts = new Map<
     string,
@@ -1000,6 +1006,92 @@ async function fakeSupabase(
         });
         return route.fulfill({ status: 204 });
       }
+      case 'POST /rest/v1/rpc/submit_feedback': {
+        const b = req.postDataJSON() as Record<string, unknown>;
+        const msg = String(b['message'] ?? '').trim();
+        if (b['rating'] == null && !msg) return json(route, { code: 'P0001', message: 'empty' }, 400);
+        if (mod.feedback.length >= 5) return json(route, { code: 'P0001', message: 'too_many' }, 400);
+        mod.feedback.push({
+          id: `fb-${mod.feedback.length + 1}`,
+          created_at: new Date(Date.now() - mod.feedback.length * 60_000).toISOString(),
+          kind: b['kind'],
+          rating: b['rating'],
+          areas: b['areas'],
+          message: msg,
+          wants_reply: b['wants_reply'],
+          app_version: b['app_version'],
+          platform: b['platform'],
+          status: 'open',
+          note: null,
+          handled_at: null,
+          handled_by_name: null,
+          reply: null,
+          replied_at: null,
+          replied_by_name: null,
+          user_id: 'u-kevin',
+          user_name: 'Kevin',
+          user_username: 'kevin',
+        });
+        return json(route, 'fb');
+      }
+      case 'POST /rest/v1/rpc/mod_feedback_list': {
+        if (!mod.moderator) return json(route, { code: 'P0001', message: 'not_moderator' }, 400);
+        const { state } = req.postDataJSON() as { state: string };
+        return json(
+          route,
+          mod.feedback.filter((f) => state === 'all' || f['status'] === state),
+        );
+      }
+      case 'POST /rest/v1/rpc/mod_feedback_set_status': {
+        if (!mod.moderator) return json(route, { code: 'P0001', message: 'not_moderator' }, 400);
+        const b = req.postDataJSON() as { item: string; new_status: string; note: string | null };
+        const f = mod.feedback.find((x) => x['id'] === b.item);
+        if (!f) return json(route, { code: 'P0001', message: 'not_found' }, 400);
+        Object.assign(f, {
+          status: b.new_status,
+          note: b.note ?? f['note'],
+          handled_by_name: b.new_status === 'open' ? null : 'Kevin',
+          handled_at: b.new_status === 'open' ? null : '2026-11-29T12:00:00Z',
+        });
+        return route.fulfill({ status: 204 });
+      }
+      case 'POST /rest/v1/rpc/mod_feedback_reply': {
+        if (!mod.moderator) return json(route, { code: 'P0001', message: 'not_moderator' }, 400);
+        const b = req.postDataJSON() as { item: string; answer: string };
+        const f = mod.feedback.find((x) => x['id'] === b.item);
+        if (!f) return json(route, { code: 'P0001', message: 'not_found' }, 400);
+        if (!f['wants_reply']) return json(route, { code: 'P0001', message: 'no_reply_wanted' }, 400);
+        if (f['reply']) return json(route, { code: 'P0001', message: 'already_replied' }, 400);
+        if (!b.answer.trim() || b.answer.length > 500) return json(route, { code: 'P0001', message: 'bad_reply' }, 400);
+        Object.assign(f, {
+          reply: b.answer,
+          replied_at: '2026-11-30T09:00:00Z',
+          replied_by_name: 'Kevin',
+          status: 'done',
+        });
+        return route.fulfill({ status: 204 });
+      }
+      case 'POST /rest/v1/rpc/my_feedback': {
+        return json(
+          route,
+          mod.feedback
+            .filter((f) => f['user_id'] === 'u-kevin')
+            .map((f) => ({
+              id: f['id'],
+              created_at: f['created_at'],
+              kind: f['kind'],
+              rating: f['rating'],
+              message: f['message'],
+              wants_reply: f['wants_reply'],
+              reply: f['reply'],
+              replied_at: f['replied_at'],
+            })),
+        );
+      }
+      case 'POST /rest/v1/rpc/mod_feedback_open_count': {
+        if (!mod.moderator) return json(route, { code: 'P0001', message: 'not_moderator' }, 400);
+        return json(route, mod.feedback.filter((f) => f['status'] === 'open').length);
+      }
       case 'POST /rest/v1/rpc/mod_appeals': {
         if (!mod.moderator) return json(route, { code: 'P0001', message: 'not_moderator' }, 400);
         const { state } = req.postDataJSON() as { state: string };
@@ -1500,6 +1592,21 @@ async function fakeSupabase(
           route,
           people.achievements.get(author) ?? [{ visible: false, key: null, unlocked_at: null }],
         );
+      }
+      case 'POST /rest/v1/rpc/set_my_dex': {
+        const { entries } = req.postDataJSON() as { entries: { species: string; year: number }[] };
+        people.dexUploads.push(entries);
+        return json(route, entries.length);
+      }
+      case 'POST /rest/v1/rpc/my_dex_visibility':
+        return json(route, people.dexVisibility);
+      case 'POST /rest/v1/rpc/set_my_dex_visibility': {
+        people.dexVisibility = (req.postDataJSON() as { v: string }).v;
+        return route.fulfill({ status: 204 });
+      }
+      case 'POST /rest/v1/rpc/user_dex': {
+        const { author } = req.postDataJSON() as { author: string };
+        return json(route, people.dex.get(author) ?? [{ visible: false, species: null, first_year: null }]);
       }
       case 'POST /rest/v1/rpc/search_users_v2': {
         const { q } = req.postDataJSON() as { q: string };
@@ -6174,4 +6281,249 @@ test('CLOUD-4: Grenze erreicht → Hinweis statt Erfolg', async ({ page }) => {
   expect(calls.cloud.rows.size).toBe(0);
   // der vorgegebene Fehler des nachgebildeten Servers (400) erscheint als Konsolenmeldung
   expect(errors.filter((e) => !e.includes('status of 400'))).toEqual([]);
+});
+
+test('FDB-1: Feedback-Bogen – ohne Konto nur ein Hinweis; angemeldet mit Art, Sternen, Bereich und Text abschicken', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  const calls = await fakeSupabase(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/mehr/feedback');
+  await waitForApp(page);
+  await expect(page.getByText('Zum Absenden brauchst du ein Konto.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Abschicken' })).toHaveCount(0);
+
+  await signInWithProfile(page, 'kevin');
+  await page.goto('/mehr/feedback');
+  await waitForApp(page);
+  const send = page.getByRole('button', { name: 'Abschicken' });
+  await expect(send).toBeDisabled();
+  await page.getByRole('radio', { name: 'Fehler' }).check();
+  await page.getByRole('group', { name: 'Wie gefällt dir Fangpunkt?' }).getByRole('button', { name: '4 Sterne' }).click();
+  await page.getByRole('group', { name: 'Karte' }).getByRole('button', { name: '5 Sterne' }).click();
+  await page.getByRole('textbox', { name: 'Deine Nachricht' }).fill('  Die Karte ruckelt beim Zoomen.  ');
+  await page.getByRole('checkbox', { name: 'Rückmeldung erwünscht' }).check();
+  await expect(send).toBeEnabled();
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  }
+  await send.click();
+  await expect(page.getByText('Danke! Dein Feedback ist bei uns angekommen.')).toBeVisible();
+  expect(calls.mod.feedback).toHaveLength(1);
+  expect(calls.mod.feedback[0]).toMatchObject({
+    kind: 'bug',
+    rating: 4,
+    areas: { map: 5 },
+    message: 'Die Karte ruckelt beim Zoomen.',
+    wants_reply: true,
+    platform: 'web',
+  });
+  expect(errors).toEqual([]);
+});
+
+test('FDB-2: Feedback in der Verwaltung – Zahl, Bogen mit Bewertungen, Stand und Notiz setzen', async ({ page }) => {
+  const errors = collectErrors(page);
+  const calls = await fakeSupabase(page);
+  calls.mod.moderator = true;
+  calls.mod.feedback.push({
+    id: 'fb-1',
+    created_at: '2026-11-29T10:00:00Z',
+    kind: 'idea',
+    rating: 5,
+    areas: { map: 4, weather: 2 },
+    message: 'Mehr Gewässerfotos bitte.',
+    wants_reply: true,
+    app_version: '1.0.0',
+    platform: 'ios-app',
+    status: 'open',
+    note: null,
+    handled_at: null,
+    handled_by_name: null,
+    user_id: 'u-bert',
+    user_name: 'Bert',
+    user_username: 'bert',
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signInWithProfile(page, 'kevin');
+  await page.goto('/moderation/verwaltung');
+  await expect(page.getByRole('link', { name: /Feedback/ })).toContainText('1 neu');
+  await page.getByRole('link', { name: /Feedback/ }).click();
+  await expect(page).toHaveURL(/\/moderation\/verwaltung\/feedback$/);
+  const item = page.getByRole('listitem').filter({ hasText: 'Mehr Gewässerfotos bitte.' });
+  await expect(item).toContainText('Idee');
+  await expect(item).toContainText('Bert');
+  await expect(item).toContainText('iPhone-App 1.0.0');
+  await expect(item).toContainText('Gesamt 5 von 5');
+  await expect(item).toContainText('Karte 4 von 5');
+  await expect(item).toContainText('Rückmeldung erwünscht');
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  }
+  await item.getByRole('textbox', { name: /Interne Notiz/ }).fill('Passt zur Fotoliste');
+  await item.getByRole('button', { name: 'Erledigt' }).click();
+  await expect(page.getByText('Kein neues Feedback.')).toBeVisible();
+  expect(calls.mod.feedback[0]).toMatchObject({ status: 'done', note: 'Passt zur Fotoliste' });
+  await page.getByRole('radio', { name: 'Erledigt' }).check();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Mehr Gewässerfotos bitte.' })).toContainText(
+    'Zuletzt: Kevin',
+  );
+  expect(errors).toEqual([]);
+});
+
+test('FDB-3: Antwort auf Feedback – Schnellantwort in der Verwaltung, die Person liest sie unter „Dein Feedback“', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  const calls = await fakeSupabase(page);
+  calls.mod.moderator = true;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signInWithProfile(page, 'kevin');
+
+  // zwei Bögen: einer mit, einer ohne Wunsch nach Rückmeldung
+  for (const [text, wants] of [
+    ['Bitte einen Dunkelmodus', true],
+    ['Alles gut so', false],
+  ] as const) {
+    await page.goto('/mehr/feedback');
+    await waitForApp(page);
+    await page.getByRole('textbox', { name: 'Deine Nachricht' }).fill(text);
+    if (wants) await page.getByRole('checkbox', { name: 'Rückmeldung erwünscht' }).check();
+    await page.getByRole('button', { name: 'Abschicken' }).click();
+    await expect(page.getByText('Danke! Dein Feedback ist bei uns angekommen.')).toBeVisible();
+  }
+  await expect(page.getByText('Antwort von Fangpunkt')).toHaveCount(0);
+
+  await page.goto('/moderation/verwaltung/feedback');
+  const noWish = page.getByRole('listitem').filter({ hasText: 'Alles gut so' });
+  await expect(noWish).toBeVisible();
+  await expect(noWish.getByRole('button', { name: 'Antworten' })).toHaveCount(0);
+  const wish = page.getByRole('listitem').filter({ hasText: 'Bitte einen Dunkelmodus' });
+  const send = wish.getByRole('button', { name: 'Antworten', exact: true });
+  await expect(send).toBeDisabled();
+  await wish.getByRole('button', { name: 'Kommt in einer der nächsten Versionen.' }).click();
+  await expect(wish.getByRole('textbox', { name: /Antwort an die Person/ })).toHaveValue(
+    'Kommt in einer der nächsten Versionen.',
+  );
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  }
+  await send.click();
+  await expect(page.getByText('Antwort gesendet. Die Person bekommt eine Mitteilung.')).toBeVisible();
+  expect(calls.mod.feedback.find((f) => f['message'] === 'Bitte einen Dunkelmodus')).toMatchObject({
+    reply: 'Kommt in einer der nächsten Versionen.',
+    status: 'done',
+  });
+  // beantwortet: Antwort steht da, keine zweite Antwort möglich
+  await page.getByRole('radio', { name: 'Alle' }).check();
+  const done = page.getByRole('listitem').filter({ hasText: 'Bitte einen Dunkelmodus' });
+  await expect(done).toContainText('Antwort: Kommt in einer der nächsten Versionen.');
+  await expect(done.getByRole('button', { name: 'Antworten', exact: true })).toHaveCount(0);
+
+  // die Person liest die Antwort
+  await page.goto('/mehr/feedback');
+  await waitForApp(page);
+  const mine = page.getByRole('region', { name: 'Dein Feedback' });
+  await expect(mine).toContainText('Bitte einen Dunkelmodus');
+  await expect(mine).toContainText('Antwort von Fangpunkt');
+  await expect(mine).toContainText('Kommt in einer der nächsten Versionen.');
+  await expect(mine.getByRole('listitem').filter({ hasText: 'Alles gut so' })).not.toContainText('Antwort von Fangpunkt');
+  expect(errors).toEqual([]);
+});
+
+test('FDX-2: Fischdex – Arten gehen mit Jahr an den Server, Sichtbarkeit wählbar, im Profil anderer nur wenn freigegeben', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  const calls = await fakeSupabase(page);
+  calls.people.profiles.set('anna', {
+    user_id: 'u-anna',
+    username: 'anna',
+    display_name: 'Anna Hecht',
+    badges: [],
+    relation: 'following',
+    follower_count: 1,
+  });
+  calls.people.profiles.set('fremd', {
+    user_id: 'u-fremd',
+    username: 'fremd',
+    display_name: 'Fremder Angler',
+    badges: [],
+    relation: 'none',
+  });
+  calls.people.dex.set('u-anna', [
+    { visible: true, species: 'pike', first_year: 2025 },
+    { visible: true, species: 'perch', first_year: 2024 },
+  ]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signInWithProfile(page, 'kevin');
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const r = indexedDB.open('fangpunkt');
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    });
+    const created = '2025-06-10T08:00:00.000Z';
+    const tx = db.transaction('catches', 'readwrite');
+    tx.objectStore('catches').put({
+      id: 'dex-1',
+      createdAt: created,
+      updatedAt: created,
+      rev: 1,
+      at: '2025-06-10T10:00:00+02:00',
+      tz: 'Europe/Berlin',
+      outcome: 'caught',
+      speciesId: 'perch',
+      speciesCertainty: 'certain',
+      waterSnapshot: { name: 'GEHEIMER See' },
+    });
+    await new Promise((resolve) => (tx.oncomplete = resolve));
+    db.close();
+  });
+  await page.goto('/profil');
+  await waitForApp(page);
+  // nur Art und Jahr gehen hoch – kein Gewässer, keine Position, keine Zahl
+  await expect.poll(() => calls.people.dexUploads.length).toBe(1);
+  expect(calls.people.dexUploads[0]).toEqual([{ species: 'perch', year: 2025 }]);
+  expect(JSON.stringify(calls.people.dexUploads)).not.toContain('GEHEIMER');
+  await page.reload();
+  await waitForApp(page);
+  await page.waitForTimeout(500);
+  expect(calls.people.dexUploads.length).toBe(1);
+
+  // Sichtbarkeit unter Privatsphäre: Standard Follower, „Niemand“ wird sofort gespeichert
+  await page.goto('/mehr/konto/privatsphaere');
+  await waitForApp(page);
+  const choice = page.getByRole('group', { name: 'Wer sieht deinen Fischdex?' });
+  await expect(choice.getByRole('radio', { name: 'Follower' })).toBeChecked();
+  await choice.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await choice.getByRole('radio', { name: 'Niemand' }).click();
+  await expect.poll(() => calls.people.dexVisibility).toBe('private');
+  await expect(page.getByText('Nur du siehst deinen Fischdex.')).toBeVisible();
+
+  // Profil anderer: Fischdex nur, wenn freigegeben
+  await page.goto('/profil/nutzer/anna');
+  await waitForApp(page);
+  const card = page.getByRole('region', { name: /^Fischdex/ });
+  await expect(card).toContainText(/2 von \d+/);
+  await expect(card).toContainText('Hecht');
+  await expect(card).toContainText('seit 2025');
+  await expect(card).not.toContainText('noch offen');
+  await animationsDone(page.locator('body'));
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
+  }
+  await page.goto('/profil/nutzer/fremd');
+  await expect(page.getByRole('heading', { level: 1, name: 'Fremder Angler' })).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(page.getByRole('region', { name: /^Fischdex/ })).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

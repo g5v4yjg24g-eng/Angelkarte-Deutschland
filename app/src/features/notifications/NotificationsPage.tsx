@@ -252,7 +252,7 @@ export function NotificationsPage() {
               onAnswer={(accept) => void answer(n, accept)}
             />
           ) : (
-            <Row n={n} avatarUrl={avatars.get(n.actorId)} now={now} />
+            <Row n={n} avatarUrl={n.kind === 'feedback_reply' ? undefined : avatars.get(n.actorId)} now={now} />
           )}
         </SwipeRow>
       </li>
