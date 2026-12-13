@@ -21,3 +21,19 @@ describe('Fischarten-Profile', () => {
     expect(filterSpecies(SPECIES, 'esox').map((s) => s.id)).toContain('pike');
   });
 });
+
+import photos from '../../data/species/photos.json';
+import { SpeciesPhotosFileSchema } from './speciesProfile';
+import { isFreeLicense, thumbUrl } from './waterPhotos';
+
+describe('Fischarten-Fotos', () => {
+  const file = SpeciesPhotosFileSchema.parse(photos);
+  it('nur bekannte Arten, freie Lizenz, Vorschau auf upload.wikimedia.org', () => {
+    const ids = new Set(SPECIES.map((s) => s.id));
+    for (const [id, p] of Object.entries(file.items)) {
+      expect(ids.has(id), id).toBe(true);
+      expect(isFreeLicense(p.l), p.l).toBe(true);
+      expect(thumbUrl(p, 500)).toMatch(/^https:\/\/upload\.wikimedia\.org\//);
+    }
+  });
+});
