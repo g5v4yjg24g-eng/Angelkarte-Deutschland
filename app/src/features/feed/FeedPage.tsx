@@ -48,6 +48,9 @@ const dateOf = (iso: string) =>
     timeZone: 'Europe/Berlin',
   });
 
+// nur das sichtbare Foto und seine Nachbarn halten (Speicher, Dekodieren) – Fehler Nutzer: Wischen ruckelt
+const NEAR = 2;
+
 function FeedCard({
   post,
   onDone,
@@ -143,8 +146,10 @@ function FeedCard({
         >
           {post.photoUrls.map((url, i) => (
             <li key={post.photoPaths[i] ?? i} aria-roledescription="slide" aria-label={t.photo(i + 1, total)}>
-              {url ? (
+              {url && Math.abs(i - index) <= NEAR ? (
                 <img src={url} alt="" loading="eager" decoding="async" draggable={false} />
+              ) : url ? (
+                <span className={styles.far} aria-hidden="true" />
               ) : (
                 <span className={styles.missing}>{t.photoMissing}</span>
               )}
