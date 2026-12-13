@@ -8,6 +8,7 @@ import {
   DatabaseIcon,
   BookIcon,
   FeedIcon,
+  FishOutlineIcon,
   HookIcon,
   IdCardIcon,
   InfoIcon,
@@ -57,6 +58,7 @@ export function MorePage() {
           <ListLink to="/wetter/kalender" icon={<CalendarIcon />} title={t.calendar} />
           <ListLink to="/mehr/anleitung" icon={<BookIcon />} title={t.guide} />
           <ListLink to="/mehr/knoten" icon={<KnotIcon />} title={t.knots} />
+          <ListLink to="/mehr/fischarten" icon={<FishOutlineIcon />} title={t.species} />
           <ListLink to="/mehr/koeder" icon={<HookIcon />} title={t.baits} />
           <ListLink
             to="/mehr/papiere"

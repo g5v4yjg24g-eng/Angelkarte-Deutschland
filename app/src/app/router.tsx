@@ -356,6 +356,20 @@ export const routes = [
                 ),
               },
               {
+                path: 'mehr/fischarten',
+                lazy: page(
+                  () => import('../features/fischarten/FischartenPage'),
+                  (m) => m.FischartenPage,
+                ),
+              },
+              {
+                path: 'mehr/fischarten/:id',
+                lazy: page(
+                  () => import('../features/fischarten/FischartDetailPage'),
+                  (m) => m.FischartDetailPage,
+                ),
+              },
+              {
                 path: 'mehr/knoten',
                 lazy: page(
                   () => import('../features/knots/KnotsPage'),

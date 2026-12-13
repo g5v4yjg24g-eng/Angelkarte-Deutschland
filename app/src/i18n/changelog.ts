@@ -4,6 +4,14 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-16',
+    title: 'Fischarten',
+    items: [
+      'Fischarten: Unter Mehr → Planen & Lernen findest du alle Arten als Liste mit Suche (Lupe oben rechts).',
+      'Profil: Größe, Gewicht, wo die Art steht und wie sich das mit den Jahreszeiten ändert. Die Angaben sind Faustregeln aus dem Anglerwissen, ohne Gewähr, und zunächst für die bekanntesten Arten da.',
+    ],
+  },
+  {
     id: '2026-12-31-15',
     title: 'Fischdex mit Bildern',
     items: [

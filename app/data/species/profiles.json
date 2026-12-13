@@ -1,0 +1,633 @@
+{
+ "format": "fangpunkt-species",
+ "formatVersion": 1,
+ "reviewed": false,
+ "items": {
+  "perch": {
+   "scene": "lake",
+   "typicalCm": [
+    15,
+    35
+   ],
+   "habitat": [
+    "Kanten",
+    "Krautfelder",
+    "Stege",
+    "Unterstände"
+   ],
+   "seasons": {
+    "spring": {
+     "text": "Nach dem Laichen im flachen Wasser an Kanten und Schilf.",
+     "spots": [
+      "Schilfkante",
+      "Flachwasser"
+     ],
+     "x": 0.2,
+     "y": 0.35
+    },
+    "summer": {
+     "text": "Jagt in Schwärmen an Krautfeldern und Stegen.",
+     "spots": [
+      "Kraut",
+      "Stege",
+      "Kanten"
+     ],
+     "x": 0.35,
+     "y": 0.4
+    },
+    "autumn": {
+     "text": "Zieht in tieferes Wasser, Schwärme jagen Kleinfisch.",
+     "spots": [
+      "Abbruchkanten",
+      "Tiefe Löcher"
+     ],
+     "x": 0.6,
+     "y": 0.6
+    },
+    "winter": {
+     "text": "Steht träge in der Tiefe, oft nahe am Grund.",
+     "spots": [
+      "Tiefe Rinnen",
+      "Hafenbecken"
+     ],
+     "x": 0.75,
+     "y": 0.85
+    }
+   },
+   "maxCm": 60,
+   "weightKg": [
+    0.2,
+    1.5
+   ],
+   "food": "Kleinfische, Insektenlarven, Krebse",
+   "spawn": "April – Mai",
+   "baits": [
+    "Wurm",
+    "Gummifisch",
+    "Spinner",
+    "Köderfisch"
+   ]
+  },
+  "pike": {
+   "scene": "lake",
+   "typicalCm": [
+    50,
+    100
+   ],
+   "habitat": [
+    "Schilfkanten",
+    "Seerosen",
+    "Totholz",
+    "Kanten"
+   ],
+   "seasons": {
+    "spring": {
+     "text": "Nach der Schonzeit im Flachen an Schilf und Kraut.",
+     "spots": [
+      "Flachwasser",
+      "Schilf"
+     ],
+     "x": 0.2,
+     "y": 0.3
+    },
+    "summer": {
+     "text": "Lauert im Kraut und an Seerosenfeldern.",
+     "spots": [
+      "Seerosen",
+      "Krautkanten"
+     ],
+     "x": 0.3,
+     "y": 0.35
+    },
+    "autumn": {
+     "text": "Folgt den Beutefischen an Kanten und ins Freiwasser.",
+     "spots": [
+      "Kanten",
+      "Freiwasser"
+     ],
+     "x": 0.55,
+     "y": 0.5
+    },
+    "winter": {
+     "text": "Steht an tieferen Kanten und in Hafenbecken.",
+     "spots": [
+      "Tiefe Kanten",
+      "Häfen"
+     ],
+     "x": 0.75,
+     "y": 0.8
+    }
+   },
+   "maxCm": 140,
+   "weightKg": [
+    1,
+    12
+   ],
+   "food": "Fische, selten Frösche und Wasservögel",
+   "spawn": "Februar – April",
+   "baits": [
+    "Köderfisch",
+    "Wobbler",
+    "Gummifisch",
+    "Blinker"
+   ]
+  },
+  "zander": {
+   "scene": "lake",
+   "typicalCm": [
+    45,
+    80
+   ],
+   "habitat": [
+    "Kanten",
+    "Steinpackungen",
+    "Buhnen",
+    "Trübes Wasser"
+   ],
+   "seasons": {
+    "spring": {
+     "text": "Zieht zum Laichen auf flachere, harte Böden.",
+     "spots": [
+      "Steinpackungen",
+      "Flachere Kanten"
+     ],
+     "x": 0.35,
+     "y": 0.6
+    },
+    "summer": {
+     "text": "Steht tagsüber tief, jagt in der Dämmerung.",
+     "spots": [
+      "Kanten",
+      "Buhnen"
+     ],
+     "x": 0.5,
+     "y": 0.7
+    },
+    "autumn": {
+     "text": "Gute Zeit an Kanten und Buhnen.",
+     "spots": [
+      "Buhnenköpfe",
+      "Kanten"
+     ],
+     "x": 0.6,
+     "y": 0.7
+    },
+    "winter": {
+     "text": "Tief in Rinnen und vor Wehren.",
+     "spots": [
+      "Tiefe Rinnen",
+      "Wehrkolke"
+     ],
+     "x": 0.8,
+     "y": 0.9
+    }
+   },
+   "maxCm": 110,
+   "weightKg": [
+    1,
+    8
+   ],
+   "food": "Kleinfische, besonders Ukelei und Rotaugen",
+   "spawn": "April – Mai",
+   "baits": [
+    "Gummifisch",
+    "Köderfisch",
+    "Wobbler"
+   ]
+  },
+  "carp": {
+   "scene": "lake",
+   "typicalCm": [
+    50,
+    90
+   ],
+   "habitat": [
+    "Krautfelder",
+    "Schilf",
+    "Futterplätze",
+    "Flachbuchten"
+   ],
+   "seasons": {
+    "spring": {
+     "text": "Sucht bei steigender Wärme flache, sonnige Buchten.",
+     "spots": [
+      "Flachbuchten",
+      "Schilf"
+     ],
+     "x": 0.2,
+     "y": 0.5
+    },
+    "summer": {
+     "text": "Aktiv im ganzen Gewässer, oft an Kraut und Futterplätzen.",
+     "spots": [
+      "Kraut",
+      "Schilf",
+      "Inseln"
+     ],
+     "x": 0.4,
+     "y": 0.5
+    },
+    "autumn": {
+     "text": "Frisst sich Reserven an, steht an Kanten.",
+     "spots": [
+      "Kanten",
+      "Futterplätze"
+     ],
+     "x": 0.6,
+     "y": 0.7
+    },
+    "winter": {
+     "text": "Steht ruhig in tiefen Mulden.",
+     "spots": [
+      "Tiefe Mulden"
+     ],
+     "x": 0.8,
+     "y": 0.9
+    }
+   },
+   "maxCm": 120,
+   "weightKg": [
+    3,
+    15
+   ],
+   "food": "Boilies, Mais, Wasserschnecken, Zuckmückenlarven",
+   "spawn": "Mai – Juli",
+   "baits": [
+    "Boilie",
+    "Mais",
+    "Teig",
+    "Wurm"
+   ]
+  },
+  "tench": {
+   "scene": "lake",
+   "typicalCm": [
+    30,
+    50
+   ],
+   "habitat": [
+    "Schilfgürtel",
+    "Seerosen",
+    "Schlammboden"
+   ],
+   "seasons": {
+    "spring": {
+     "text": "Noch träge, an warmen Flachstellen.",
+     "spots": [
+      "Schilfränder"
+     ],
+     "x": 0.25,
+     "y": 0.6
+    },
+    "summer": {
+     "text": "Am aktivsten, früh morgens im Kraut.",
+     "spots": [
+      "Krautfelder",
+      "Seerosen"
+     ],
+     "x": 0.3,
+     "y": 0.65
+    },
+    "autumn": {
+     "text": "Frisst weiter, wird mit sinkender Temperatur ruhiger.",
+     "spots": [
+      "Schilfränder"
+     ],
+     "x": 0.4,
+     "y": 0.7
+    },
+    "winter": {
+     "text": "Hält Winterruhe im Schlamm.",
+     "spots": [
+      "Tiefe Mulden"
+     ],
+     "x": 0.8,
+     "y": 0.9
+    }
+   },
+   "maxCm": 70,
+   "weightKg": [
+    0.5,
+    3
+   ],
+   "food": "Würmer, Schnecken, Insektenlarven",
+   "spawn": "Mai – Juli",
+   "baits": [
+    "Wurm",
+    "Mais",
+    "Made",
+    "Teig"
+   ]
+  },
+  "roach": {
+   "scene": "river",
+   "typicalCm": [
+    15,
+    30
+   ],
+   "habitat": [
+    "Strömungsränder",
+    "Kanten",
+    "Stege",
+    "Schwärme"
+   ],
+   "seasons": {
+    "spring": {
+     "text": "Zieht in Schwärmen in flachere Bereiche.",
+     "spots": [
+      "Flachwasser",
+      "Einläufe"
+     ],
+     "x": 0.3,
+     "y": 0.4
+    },
+    "summer": {
+     "text": "Steht an Strömungskanten und unter Bäumen.",
+     "spots": [
+      "Strömungskanten",
+      "Stege"
+     ],
+     "x": 0.4,
+     "y": 0.4
+    },
+    "autumn": {
+     "text": "Sammelt sich in tieferen Schwärmen.",
+     "spots": [
+      "Kanten",
+      "Tiefen Rinnen"
+     ],
+     "x": 0.6,
+     "y": 0.6
+    },
+    "winter": {
+     "text": "Große Schwärme in tiefen Bereichen.",
+     "spots": [
+      "Tiefe Rinnen",
+      "Häfen"
+     ],
+     "x": 0.75,
+     "y": 0.8
+    }
+   },
+   "maxCm": 50,
+   "weightKg": [
+    0.1,
+    0.8
+   ],
+   "food": "Pflanzen, Insekten, Kleintiere",
+   "spawn": "April – Mai",
+   "baits": [
+    "Made",
+    "Brot",
+    "Mais",
+    "Wurm"
+   ]
+  },
+  "bream": {
+   "scene": "lake",
+   "typicalCm": [
+    35,
+    60
+   ],
+   "habitat": [
+    "Tiefe Mulden",
+    "Kanten",
+    "Schlammboden"
+   ],
+   "seasons": {
+    "spring": {
+     "text": "Zieht in flachere Bereiche zum Laichen.",
+     "spots": [
+      "Flachwasser",
+      "Schilf"
+     ],
+     "x": 0.25,
+     "y": 0.5
+    },
+    "summer": {
+     "text": "Schwärme ziehen über Futterplätze.",
+     "spots": [
+      "Futterplätze",
+      "Kanten"
+     ],
+     "x": 0.5,
+     "y": 0.65
+    },
+    "autumn": {
+     "text": "Frisst intensiv an Kanten und Mulden.",
+     "spots": [
+      "Mulden",
+      "Kanten"
+     ],
+     "x": 0.6,
+     "y": 0.75
+    },
+    "winter": {
+     "text": "Steht in tiefen Löchern in Schwärmen.",
+     "spots": [
+      "Tiefe Mulden"
+     ],
+     "x": 0.8,
+     "y": 0.9
+    }
+   },
+   "maxCm": 80,
+   "weightKg": [
+    1,
+    4
+   ],
+   "food": "Würmer, Insektenlarven, Muscheln",
+   "spawn": "Mai – Juni",
+   "baits": [
+    "Wurm",
+    "Mais",
+    "Made",
+    "Futterkorb"
+   ]
+  },
+  "eel": {
+   "scene": "river",
+   "typicalCm": [
+    50,
+    90
+   ],
+   "habitat": [
+    "Verstecke",
+    "Steinschüttungen",
+    "Schlammboden",
+    "Wurzeln"
+   ],
+   "seasons": {
+    "spring": {
+     "text": "Wird bei steigender Temperatur aktiv.",
+     "spots": [
+      "Steinschüttungen",
+      "Flachwasser"
+     ],
+     "x": 0.3,
+     "y": 0.85
+    },
+    "summer": {
+     "text": "Nachts aktiv, tagsüber in Verstecken.",
+     "spots": [
+      "Wurzeln",
+      "Spundwände"
+     ],
+     "x": 0.35,
+     "y": 0.9
+    },
+    "autumn": {
+     "text": "Wanderung zum Meer bei Silberaalen.",
+     "spots": [
+      "Strömung"
+     ],
+     "x": 0.5,
+     "y": 0.8
+    },
+    "winter": {
+     "text": "Winterruhe im Schlamm.",
+     "spots": [
+      "Tiefe Löcher"
+     ],
+     "x": 0.7,
+     "y": 0.95
+    }
+   },
+   "maxCm": 130,
+   "weightKg": [
+    0.4,
+    2
+   ],
+   "food": "Würmer, Kleinfische, Krebse, Aas",
+   "spawn": "Meer (Sargassosee)",
+   "baits": [
+    "Tauwurm",
+    "Köderfisch"
+   ]
+  },
+  "wels": {
+   "scene": "lake",
+   "typicalCm": [
+    100,
+    180
+   ],
+   "habitat": [
+    "Tiefe Löcher",
+    "Unterstände",
+    "Spundwände",
+    "Kehrwasser"
+   ],
+   "seasons": {
+    "spring": {
+     "text": "Beginnt aktiv zu werden, an warmen Flachstellen.",
+     "spots": [
+      "Flachstellen",
+      "Einläufe"
+     ],
+     "x": 0.4,
+     "y": 0.6
+    },
+    "summer": {
+     "text": "Jagt nachts in Ufernähe, tagsüber in Löchern.",
+     "spots": [
+      "Kehrwasser",
+      "Spundwände"
+     ],
+     "x": 0.35,
+     "y": 0.7
+    },
+    "autumn": {
+     "text": "Frisst sich Reserven an.",
+     "spots": [
+      "Kanten",
+      "Tiefe Löcher"
+     ],
+     "x": 0.55,
+     "y": 0.8
+    },
+    "winter": {
+     "text": "Steht in tiefen Gumpen.",
+     "spots": [
+      "Tiefe Gumpen"
+     ],
+     "x": 0.8,
+     "y": 0.95
+    }
+   },
+   "maxCm": 270,
+   "weightKg": [
+    10,
+    60
+   ],
+   "food": "Fische, Krebse, Muscheln, Aas",
+   "spawn": "Mai – Juli",
+   "baits": [
+    "Köderfisch",
+    "Tauwurm-Bündel",
+    "Wobbler"
+   ]
+  },
+  "brown_trout": {
+   "scene": "river",
+   "typicalCm": [
+    25,
+    45
+   ],
+   "habitat": [
+    "Kehrwasser",
+    "Unterstände",
+    "Kiesbänke",
+    "Strömungskanten"
+   ],
+   "seasons": {
+    "spring": {
+     "text": "Steht an Strömungskanten und jagt Insekten.",
+     "spots": [
+      "Strömungskanten",
+      "Kehrwasser"
+     ],
+     "x": 0.4,
+     "y": 0.5
+    },
+    "summer": {
+     "text": "Sucht kühle, sauerstoffreiche Stellen.",
+     "spots": [
+      "Beschattete Rinnen",
+      "Gumpen"
+     ],
+     "x": 0.55,
+     "y": 0.6
+    },
+    "autumn": {
+     "text": "Wandert zu Kiesbänken zum Laichen.",
+     "spots": [
+      "Kiesbänke"
+     ],
+     "x": 0.3,
+     "y": 0.85
+    },
+    "winter": {
+     "text": "Steht ruhig in tieferen Gumpen.",
+     "spots": [
+      "Tiefe Gumpen"
+     ],
+     "x": 0.7,
+     "y": 0.9
+    }
+   },
+   "maxCm": 80,
+   "weightKg": [
+    0.3,
+    2
+   ],
+   "food": "Insekten, Kleinfische, Krebse",
+   "spawn": "Oktober – Januar",
+   "baits": [
+    "Spinner",
+    "Nymphe",
+    "Fliege",
+    "Wurm"
+   ]
+  }
+ }
+}
