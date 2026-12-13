@@ -1,0 +1,55 @@
+{
+ "format": "fangpunkt-species-photos",
+ "formatVersion": 1,
+ "generatedAt": "2026-12-13",
+ "items": {
+  "perch": {
+   "f": "2018-04-04_Wildpark_Güstrow_01_(cropped).jpg",
+   "h": "b/bd",
+   "a": "Meine Mutter (Erlaubnis liegt vor)",
+   "l": "CC BY-SA 4.0",
+   "lu": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "p": "https://commons.wikimedia.org/wiki/File:2018-04-04_Wildpark_Güstrow_01_(cropped).jpg"
+  },
+  "carp": {
+   "f": "Carp_in_Herbert_Park_Pond,_Dublin.jpg",
+   "h": "b/b2",
+   "a": "Type17",
+   "l": "CC BY 3.0",
+   "lu": "https://creativecommons.org/licenses/by/3.0/",
+   "p": "https://commons.wikimedia.org/wiki/File:Carp_in_Herbert_Park_Pond,_Dublin.jpg"
+  },
+  "pike": {
+   "f": "Hecht_(162470507).jpeg",
+   "h": "7/70",
+   "a": "Sven Riewe",
+   "l": "CC0",
+   "p": "https://commons.wikimedia.org/wiki/File:Hecht_(162470507).jpeg",
+   "lu": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "roach": {
+   "f": "Blausteinsee_Tierwelt_03.jpg",
+   "h": "a/a1",
+   "a": "Ullrich Mühlhoff",
+   "l": "CC BY-SA 3.0",
+   "p": "https://commons.wikimedia.org/wiki/File:Blausteinsee_Tierwelt_03.jpg",
+   "lu": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "eel": {
+   "f": "Anguilla_anguilla_01_by-dpc.jpg",
+   "h": "e/ef",
+   "a": "David Perez",
+   "l": "CC BY 3.0",
+   "p": "https://commons.wikimedia.org/wiki/File:Anguilla_anguilla_01_by-dpc.jpg",
+   "lu": "https://creativecommons.org/licenses/by/3.0/"
+  },
+  "wels": {
+   "f": "Chornobyl_catfish_2016_-_4.jpg",
+   "h": "3/36",
+   "a": "Vic Harkness",
+   "l": "CC BY-SA 2.0",
+   "p": "https://commons.wikimedia.org/wiki/File:Chornobyl_catfish_2016_-_4.jpg",
+   "lu": "https://creativecommons.org/licenses/by-sa/2.0/"
+  }
+ }
+}
