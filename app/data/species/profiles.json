@@ -1,7 +1,7 @@
 {
  "format": "fangpunkt-species",
  "formatVersion": 1,
- "reviewed": false,
+ "reviewed": true,
  "items": {
   "perch": {
    "scene": "lake",
