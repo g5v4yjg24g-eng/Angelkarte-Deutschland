@@ -3,7 +3,7 @@
 // werden beim Ziehen mit `translate3d` bewegt – das erledigt die Grafikkarte, ohne Scrollen, Einrasten oder neues Layout.
 // Beim Loslassen gleitet die Seite per Übergang ins Ziel (bei reduzierter Bewegung sofort). Senkrecht scrollt weiter die
 // Seite (touch-action: pan-y). Maus (Ziehen, seitliches Trackpad) und Pfeiltasten gehen ebenfalls.
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
+import { startTransition, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
 import { swipeAxis, swipeTarget } from '../domain/swipe';
 
 const SETTLE_MS = 260;
@@ -28,14 +28,20 @@ export function usePhotoCarousel(count: number, onChange?: (index: number) => vo
     onChangeRef.current = onChange;
   });
 
-  const place = (offsetPx: number, animate: boolean) => {
+  // Während des Ziehens nur die sichtbare Seite und ihre Nachbarn bewegen; alle Seiten beim Loslassen/Springen
+  const place = (offsetPx: number, animate: boolean, all = true) => {
     const el = ref.current;
     if (!el) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const transition = animate && !reduce ? `transform ${SETTLE_MS}ms cubic-bezier(0.22, 0.8, 0.3, 1)` : 'none';
-    for (const li of Array.from(el.children) as HTMLElement[]) {
+    const value = `translate3d(calc(${-current.current * 100}% + ${offsetPx}px), 0, 0)`;
+    const kids = el.children;
+    const from = all ? 0 : Math.max(0, current.current - 1);
+    const to = all ? kids.length - 1 : Math.min(kids.length - 1, current.current + 1);
+    for (let i = from; i <= to; i++) {
+      const li = kids[i] as HTMLElement;
       li.style.transition = transition;
-      li.style.transform = `translate3d(calc(${-current.current * 100}% + ${offsetPx}px), 0, 0)`;
+      li.style.transform = value;
     }
   };
 
@@ -44,9 +50,11 @@ export function usePhotoCarousel(count: number, onChange?: (index: number) => vo
     const next = Math.max(0, Math.min(count - 1, target));
     const changed = next !== current.current;
     current.current = next;
-    setIndex(next);
+    // erst die Bewegung starten, dann (mit niedriger Dringlichkeit) neu zeichnen und vibrieren – so bleibt der
+    // erste Bildwechsel flüssig
     place(0, animate);
-    if (changed) onChangeRef.current?.(next);
+    startTransition(() => setIndex(next));
+    if (changed) window.setTimeout(() => onChangeRef.current?.(next), 0);
   };
 
   // Seiten nachträglich weniger geworden (Fotos werden geladen oder entfernt)
@@ -83,10 +91,10 @@ export function usePhotoCarousel(count: number, onChange?: (index: number) => vo
         if (d.axis !== 'x') return;
         if (e.pointerType === 'mouse') (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
         const beyond = (current.current === 0 && dx > 0) || (current.current === count - 1 && dx < 0);
-        place(beyond ? dx * EDGE_RESIST : dx, false);
+        place(beyond ? dx * EDGE_RESIST : dx, false, false);
         // die Punkte folgen schon, sobald mehr als die halbe Seite gezogen ist
         const live = Math.max(0, Math.min(count - 1, current.current - Math.round(dx / d.w)));
-        setIndex((cur) => (cur === live ? cur : live));
+        startTransition(() => setIndex((cur) => (cur === live ? cur : live)));
       },
       onPointerUp: (e: PointerEvent) => {
         const d = drag.current;
