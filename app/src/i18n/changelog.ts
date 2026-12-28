@@ -4,6 +4,15 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-17',
+    title: 'Beitrag mit Kamera',
+    items: [
+      'Plus-Knopf: Im Profil wählst du jetzt zuerst „Bild hochladen“ oder „Foto aufnehmen“.',
+      'Kamera: Eigene Kameraansicht mit Wechsel zwischen Front- und Rückkamera, Vorschau zum Bestätigen und Zugang zur Galerie.',
+      'Beitrag erstellen: Die Seite lässt sich beim Wischen nicht mehr seitwärts verschieben.',
+    ],
+  },
+  {
     id: '2026-12-31-15',
     title: 'Fischdex mit Bildern',
     items: [

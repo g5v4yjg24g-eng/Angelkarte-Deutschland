@@ -65,7 +65,7 @@ function FeedCard({
   onDone: (message: string) => void;
   reactions: ServerReactions;
   onLike: () => void;
-  onCommentCount: (delta: number) => void;
+  onCommentCount: (total: number) => void;
   avatarUrl?: string | undefined;
   saved: boolean;
   onSave: () => void;
@@ -324,7 +324,7 @@ export function FeedList({
                   onDone={setToast}
                   reactions={reactions.get(p.id)}
                   onLike={() => reactions.toggle(p.id)}
-                  onCommentCount={(d) => reactions.addComments(p.id, d)}
+                  onCommentCount={(n) => reactions.setCommentCount(p.id, n)}
                   avatarUrl={avatars.get(p.authorId)}
                   saved={saves.isSaved(p.id)}
                   onSave={() => saves.toggle(p.id)}

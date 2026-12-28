@@ -108,3 +108,4 @@ Alle drei sind nur für die Person selbst lesbar (auch Moderatoren nicht), bis 5
 | Apple-Vorgabe: ab April 2027 Bau mit iOS-27-SDK (Xcode 27) – `ios.yml` rechtzeitig anpassen | Claude | 🔲 vor April 2027 |
 | Browser-Test SUG-1 („Angler entdecken“) war rot: Testfehler (Playwright scrollte beim Klick auf die halb sichtbare Karte), App unverändert | Claude | ✅ repariert in PR 230 |
 | Impressum und Nutzungsbedingungen auf der Website; rechtliche Prüfung der Zustimmungstexte | Nutzer | 🔲 |
+| Beitrag erstellen: Auswahl „Bild hochladen / Foto aufnehmen“, eigene Kamera (Front/Rück, Auslöser, Galerie, Vorschau), Formular „Neuer Beitrag“ verschiebt sich nicht seitwärts (Wunsch Nutzer 2026-12-28) | Claude, Nutzer prüft am iPhone | ✅ E2E CAM-1 bis 7 (Chromium, künstliche Kamera) [V]; 🔲 am iPhone prüfen: Kameraerlaubnis erscheint, Wechsel Front/Rück, Foto landet im Beitrag, Wischen seitwärts bewegt nichts, Verweigern zeigt Hinweis |

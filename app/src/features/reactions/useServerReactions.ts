@@ -42,13 +42,14 @@ export function useServerReactions(postIds: readonly string[], enabled = true) {
     [account, map, reload],
   );
 
-  /** Kommentarzahl nach Schreiben/Löschen anpassen, ohne neu zu laden */
-  const addComments = useCallback((id: string, delta: number) => {
+  /** Kommentarzahl auf den Stand der geöffneten Liste setzen (kein Hochzählen: das konnte doppelt zählen) */
+  const setCommentCount = useCallback((id: string, total: number) => {
     setMap((cur) => {
       const r = cur.get(id) ?? NO_REACTIONS;
-      return new Map(cur).set(id, { ...r, commentCount: Math.max(0, r.commentCount + delta) });
+      if (r.commentCount === total) return cur;
+      return new Map(cur).set(id, { ...r, commentCount: total });
     });
   }, []);
 
-  return { get, toggle, reload, addComments, error, clearError: () => setError(undefined) };
+  return { get, toggle, reload, setCommentCount, error, clearError: () => setError(undefined) };
 }

@@ -349,7 +349,7 @@ function PostCard({ post }: { post: Post }) {
           postId={post.id}
           myAvatarPhotoId={profile?.avatarPhotoId}
           onClose={() => setCommentsOpen(false)}
-          onCountChange={(d) => srv.addComments(post.id, d)}
+          onCountChange={(n) => srv.setCommentCount(post.id, n)}
         />
       ) : (
         <CommentsSheet

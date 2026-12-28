@@ -2948,6 +2948,9 @@ test('REACT-3: eigener geteilter Beitrag – Gefällt mir und Kommentare kommen 
   await sheet.getByRole('button', { name: 'Senden' }).click();
   await expect(sheet.getByText('Schöner Morgen')).toBeVisible();
   expect(calls.comments.map((c) => [c.post_id, c.body])).toEqual([[postId, 'Schöner Morgen']]);
+  // Zahl am Bild = Zahl in der Liste: genau ein Kommentar, nie doppelt gezählt
+  await expect(page.getByRole('button', { name: '1 Kommentar ansehen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Alle \d+ Kommentare ansehen$/ })).toHaveCount(0);
   // lokal wurde nichts gespeichert
   const local = await page.evaluate(
     () =>

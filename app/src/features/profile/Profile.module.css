@@ -132,7 +132,16 @@
 }
 .form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
+}
+/* Neuer Beitrag: Das Formular bleibt an seinem Platz. Wischen nach links/rechts verschiebt nichts (nur senkrecht
+   scrollen, Zoomen bleibt); Inhalt darüber hinaus wird abgeschnitten statt die Seite zu verbreitern. */
+.postForm {
+  max-width: 100%;
+  overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: none;
 }
 .avatarEdit {
   display: flex;
