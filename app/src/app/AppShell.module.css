@@ -37,7 +37,11 @@
   grid-area: main;
   position: relative;
   overflow: auto;
+  /* Die Seite scrollt nur senkrecht; seitwärts gibt es hier nichts zu verschieben (eigene Karussells scrollen in
+     sich selbst), auch nicht als Gummiband auf dem iPhone */
+  overflow-x: hidden;
   overscroll-behavior: contain;
+  overscroll-behavior-x: none;
   min-width: 0;
 }
 .nav {

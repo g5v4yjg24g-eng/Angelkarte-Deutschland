@@ -17,6 +17,7 @@ import { FounderBadge } from '../badges/FounderBadge';
 import { useMyBadges } from '../badges/badgeStore';
 import { useFollowCounts } from '../friends/useFollowCounts';
 import { Avatar } from './Avatar';
+import { NewPostChooser } from './NewPostChooser';
 import { usePhotos, usePosts, useProfile } from './usePhoto';
 import { ProfileAchievements } from '../achievements/ProfileAchievements';
 import { ProfileFischdex } from '../fischdex/ProfileFischdex';
@@ -162,10 +163,10 @@ export function ProfilePage() {
   const { account } = useProviders();
   const [undoId, setUndoId] = useState(() => (location.state as ProfileState | null)?.deletedPostId);
   const [restored, setRestored] = useState(false);
+  /** Auswahl „Bild hochladen / Foto aufnehmen“ nach dem Plus-Knopf */
+  const [chooser, setChooser] = useState(false);
 
-  const newPost = (
-    <IconButton label={t.newPost} icon={<PlusIcon />} onClick={() => void navigate('/profil/neu')} />
-  );
+  const newPost = <IconButton label={t.newPost} icon={<PlusIcon />} onClick={() => setChooser(true)} />;
 
   if (profile === undefined || posts === undefined)
     return (
@@ -245,7 +246,7 @@ export function ProfilePage() {
         <EmptyState
           icon={<ImagesIcon size={32} />}
           title={t.emptyTitle}
-          action={<Button onClick={() => void navigate('/profil/neu')}>{t.firstPost}</Button>}
+          action={<Button onClick={() => setChooser(true)}>{t.firstPost}</Button>}
         >
           {t.emptyText}
         </EmptyState>
@@ -284,6 +285,7 @@ export function ProfilePage() {
           {restored ? t.restored : t.deleted}
         </Toast>
       )}
+      <NewPostChooser open={chooser} onClose={() => setChooser(false)} />
     </Page>
   );
 }

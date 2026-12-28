@@ -82,12 +82,13 @@ test('PRF-4: Profil einrichten, Beitrag mit zwei Fotos posten, ansehen, Text än
   // Profilbild auch in der Leiste
   await expect(nav.getByRole('link', { name: 'Profil' }).locator('img')).toBeVisible();
 
+  // Plus → Auswahl „Bild hochladen / Foto aufnehmen“ → Bilder wählen → „Neuer Beitrag“ mit den Fotos
   await page.getByRole('button', { name: 'Neuer Beitrag' }).click();
-  await page.getByRole('button', { name: 'Posten' }).click();
-  await expect(page.getByText('Wähle mindestens ein Foto.')).toBeVisible();
   await page
-    .getByLabel('Fotos wählen')
+    .getByRole('dialog', { name: 'Beitrag erstellen' })
+    .getByLabel('Bild hochladen')
     .setInputFiles([await jpeg(page, '#f2994a'), await jpeg(page, '#6fcf97')]);
+  await expect(page.getByRole('heading', { level: 1, name: 'Neuer Beitrag' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Foto 2' })).toBeVisible();
   await page.getByLabel('Text').fill('Erster Abend am Rursee');
   expect(await axe(page)).toEqual([]);

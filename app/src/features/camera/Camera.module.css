@@ -1,0 +1,192 @@
+/* Kameraansicht im Vollbild. Bewusst schwarz mit weißen Bedienelementen (wie jede Kamera), Rundungen und Abstände
+   aus dem Designsystem. Nichts hier lässt sich seitwärts verschieben: der Dialog ist fest und nimmt keine Gesten an. */
+.camera {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+.camera[open] {
+  display: block;
+}
+.camera::backdrop {
+  background: #000;
+}
+.media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+/* das ganze aufgenommene Bild zeigen, nichts abschneiden */
+.still {
+  object-fit: contain;
+}
+.mirror {
+  transform: scaleX(-1);
+}
+.top,
+.bottom {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
+}
+.top {
+  top: 0;
+  padding-top: calc(var(--space-3) + env(safe-area-inset-top));
+}
+.bottom {
+  bottom: 0;
+  gap: var(--space-3);
+  padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  padding-top: var(--space-5);
+  background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent);
+}
+.round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  cursor: pointer;
+}
+.round:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.camera :focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.shutter {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 4px solid #fff;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+.shutter span {
+  width: 58px;
+  height: 58px;
+  border-radius: var(--radius-full);
+  background: #fff;
+  transition: transform 90ms ease-out;
+}
+.shutter:active:not(:disabled) span {
+  transform: scale(0.88);
+}
+.shutter:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* ohne Kamera gibt es nichts auszulösen: Platz bleibt, damit nichts springt */
+.off {
+  visibility: hidden;
+}
+.spacer {
+  width: 48px;
+  height: 48px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: var(--radius-full);
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-weight: 600;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+.primary {
+  border-color: transparent;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+/* Eingabe ist unsichtbar, aber da: Antippen des Beschriftungsfeldes öffnet die Auswahl (auch auf dem iPhone) */
+.camera label input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.camera label {
+  position: relative;
+}
+.status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: rgb(255 255 255 / 0.85);
+}
+.errorBox {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  text-align: center;
+  background: #000;
+}
+.errorBox p {
+  max-width: 24rem;
+  margin: 0;
+}
+.errorActions {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, 20rem);
+}
+.toast {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: calc(7.5rem + env(safe-area-inset-bottom));
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgb(0 0 0 / 0.7);
+  text-align: center;
+  font-size: var(--text-sm);
+}

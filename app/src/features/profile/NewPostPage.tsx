@@ -2,7 +2,7 @@
 // gewählt, lassen sich seine Fotos übernehmen (als Kopie). Aufruf aus einem Fang: /profil/neu?fang=<id>.
 // Aus einer Session (Paket 12): /profil/neu?session=<id> – fügt ein Bild der Zusammenfassung (ohne Ort) ein.
 import { usePromptBlock } from '../trips/promptBlock';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { de } from '../../i18n/de';
@@ -13,6 +13,8 @@ import { SelectField, TextArea } from '../../design/components/Field';
 import { SegmentedControl } from '../../design/components/SegmentedControl';
 import type { Post } from '../../domain/schemas';
 import { CloseIcon } from '../../design/icons';
+import { CameraView } from '../camera/CameraView';
+import { takeStagedPhotos } from './stagedPhotos';
 import { getDb } from '../../data/db';
 import { createPost } from '../../data/profileService';
 import { storedUserId } from '../badges/badgeStore';
@@ -49,6 +51,8 @@ export function NewPostPage() {
   const [visibility, setVisibility] = useState<NonNullable<Post['visibility']>>('friends');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  /** eigene Kameraansicht offen */
+  const [camera, setCamera] = useState(false);
   // Fischart/Länge: folgen dem gewählten Fang, bis sie selbst geändert werden
   const [info, setInfo] = useState<{ species: string; length: string }>();
   const [lengthError, setLengthError] = useState<string>();
@@ -118,6 +122,19 @@ export function NewPostPage() {
     setBusy(false);
   };
 
+  // Fotos aus der Auswahl nach dem Plus-Knopf (Galerie oder Kamera) einmal übernehmen
+  const stagedTaken = useRef(false);
+  const pickRef = useRef(pick);
+  useEffect(() => {
+    pickRef.current = pick;
+  });
+  useEffect(() => {
+    if (stagedTaken.current) return;
+    stagedTaken.current = true;
+    const files = takeStagedPhotos();
+    if (files.length) void Promise.resolve().then(() => pickRef.current(files));
+  }, []);
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!canPublish(count)) return setError(count ? t.photoLimit(MAX_PHOTOS_PER_POST) : t.needPhoto);
@@ -145,17 +162,15 @@ export function NewPostPage() {
     }
   };
 
-  const fileInput = (capture: boolean) => (
-    <label
-      className={photoStyles.fileLabel}
-      aria-disabled={busy || count >= MAX_PHOTOS_PER_POST || undefined}
-    >
-      {capture ? t.takePhoto : t.choosePhotos}
+  const full = busy || count >= MAX_PHOTOS_PER_POST;
+  const galleryInput = (
+    <label className={photoStyles.fileLabel} aria-disabled={full || undefined}>
+      {t.choosePhotos}
       <input
         type="file"
         accept="image/*"
-        {...(capture ? { capture: 'environment' as const } : { multiple: true })}
-        disabled={busy || count >= MAX_PHOTOS_PER_POST}
+        multiple
+        disabled={full}
         onChange={(e) => {
           const files = [...(e.target.files ?? [])];
           e.target.value = '';
@@ -164,10 +179,21 @@ export function NewPostPage() {
       />
     </label>
   );
+  const cameraButton = (
+    <button
+      type="button"
+      className={photoStyles.fileLabel}
+      aria-disabled={full || undefined}
+      disabled={full}
+      onClick={() => setCamera(true)}
+    >
+      {t.takePhoto}
+    </button>
+  );
 
   return (
     <Page title={t.newPost} back="/profil">
-      <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
+      <form className={`${styles.form} ${styles.postForm}`} onSubmit={(e) => void submit(e)} noValidate>
         {summaryOf && (
           <Notice tone={summary === 'error' ? 'error' : 'info'}>
             {summary === 'loading'
@@ -230,8 +256,8 @@ export function NewPostPage() {
             </ul>
           )}
           <div className={photoStyles.buttons}>
-            {fileInput(true)}
-            {fileInput(false)}
+            {cameraButton}
+            {galleryInput}
           </div>
           {busy && <p className="muted">{t.processing}</p>}
         </fieldset>
@@ -266,6 +292,15 @@ export function NewPostPage() {
           </Button>
         </div>
       </form>
+      {camera && (
+        <CameraView
+          onClose={() => setCamera(false)}
+          onPhotos={(files) => {
+            setCamera(false);
+            void pick(files);
+          }}
+        />
+      )}
     </Page>
   );
 }

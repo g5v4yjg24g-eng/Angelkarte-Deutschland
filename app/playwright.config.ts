@@ -15,7 +15,15 @@ export default defineConfig({
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
     // WebGL für MapLibre in Headless-Chromium (Software-Rendering)
-    launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+    // und künstliche Kamera für die Kamera-Tests (Erlaubnis automatisch, Testbild statt Kamera)
+    launchOptions: {
+      args: [
+        '--use-angle=swiftshader',
+        '--enable-unsafe-swiftshader',
+        '--use-fake-ui-for-media-stream',
+        '--use-fake-device-for-media-stream',
+      ],
+    },
   },
   webServer: {
     command: 'pnpm build && pnpm preview',
