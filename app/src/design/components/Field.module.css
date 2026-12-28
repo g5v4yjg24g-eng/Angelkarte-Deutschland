@@ -1,5 +1,7 @@
 .field {
   display: grid;
+  /* Spalte nie breiter als das Feld: ein langer Eintrag im Auswahlfeld darf das Formular nicht aufweiten */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
 }
 .field label {
@@ -37,4 +39,7 @@
 .field select {
   appearance: auto;
   color: inherit;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
 }

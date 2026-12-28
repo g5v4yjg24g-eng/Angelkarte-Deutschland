@@ -884,6 +884,35 @@ export const de = {
     postPhotos: 'Fotos',
     choosePhotos: 'Fotos wählen',
     takePhoto: 'Foto aufnehmen',
+    /** Auswahl nach dem Plus-Knopf */
+    chooser: {
+      title: 'Beitrag erstellen',
+      upload: 'Bild hochladen',
+      camera: 'Foto aufnehmen',
+    },
+    /** Eigene Kameraansicht */
+    camera: {
+      label: 'Kamera',
+      close: 'Kamera schließen',
+      flip: 'Kamera wechseln',
+      flipTo: { user: 'Zur Frontkamera wechseln', environment: 'Zur Rückkamera wechseln' },
+      shutter: 'Foto aufnehmen',
+      gallery: 'Aus der Galerie wählen',
+      starting: 'Kamera startet …',
+      retake: 'Neu aufnehmen',
+      use: 'Foto verwenden',
+      previewAlt: 'Aufgenommenes Foto',
+      systemCamera: 'Systemkamera öffnen',
+      errors: {
+        denied:
+          'Fangpunkt darf die Kamera nicht verwenden. Erlaube sie in den iPhone-Einstellungen unter Fangpunkt → Kamera.',
+        none: 'Auf diesem Gerät wurde keine Kamera gefunden.',
+        busy: 'Die Kamera wird gerade von einer anderen App verwendet.',
+        unsupported: 'Die Kamera lässt sich hier nicht starten.',
+        other: 'Die Kamera konnte nicht gestartet werden.',
+        capture: 'Das Foto ließ sich nicht aufnehmen. Bitte noch einmal versuchen.',
+      },
+    },
     photoLimit: (n: number) => `Höchstens ${n} Fotos je Beitrag.`,
     removePhoto: (n: number) => `Foto ${n} entfernen`,
     photoAlt: (n: number) => `Foto ${n}`,
