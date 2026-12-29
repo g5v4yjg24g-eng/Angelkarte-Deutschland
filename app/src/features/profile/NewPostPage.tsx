@@ -272,6 +272,44 @@ export function NewPostPage() {
     </button>
   );
 
+  const photoStrip = (
+    <ul className={first ? `${np.strip} ${np.stripOver}` : np.strip} aria-label={t.postPhotos}>
+      {items.map((it, i) => (
+        <li key={it.key} className={np.stripItem}>
+          <button type="button" className={np.stripBtn} onClick={() => startEdit(it.key)} aria-label={t.editPhoto(i + 1)}>
+            <Thumb blob={it.thumb} alt={t.photoAlt(i + 1)} />
+          </button>
+          <button type="button" className={np.remove} aria-label={t.removePhoto(i + 1)} onClick={it.remove}>
+            <CloseIcon size={14} />
+          </button>
+        </li>
+      ))}
+      {first && (
+        <li>
+          {fileInput(
+            <>
+              <ImagesIcon size={22} />
+              <span className="visually-hidden">{t.choosePhotos}</span>
+            </>,
+            np.add,
+          )}
+        </li>
+      )}
+      <li>
+        <button
+          type="button"
+          className={np.add}
+          disabled={full}
+          aria-disabled={full || undefined}
+          onClick={() => setCamera(true)}
+        >
+          <CameraIcon size={22} />
+          <span className="visually-hidden">{t.takePhoto}</span>
+        </button>
+      </li>
+    </ul>
+  );
+
   return (
     <Page
       title={t.newPost}
@@ -297,73 +335,50 @@ export function NewPostPage() {
                 : de.sessionShare.notice}
           </Notice>
         )}
-        <div className={np.composer}>
-          {first ? (
-            <button
-              type="button"
-              className={np.cover}
-              onClick={() => startEdit(first.key)}
-              aria-label={t.editPhoto(1)}
-            >
-              <Thumb blob={first.thumb} alt="" />
-              <span className={np.editBadge} aria-hidden="true">
-                <CropIcon size={16} />
-              </span>
-            </button>
-          ) : (
-            fileInput(
-              <>
-                <PlusIcon size={26} />
-                <span className="visually-hidden">{t.choosePhotos}</span>
-              </>,
-              `${np.cover} ${np.coverEmpty}`,
-            )
-          )}
-          <TextArea
-            label={t.caption}
-            hideLabel
-            placeholder={t.captionPlaceholder}
-            value={caption}
-            rows={4}
-            maxLength={POST_CAPTION_MAX}
-            onChange={(e) => setCaption(e.target.value)}
-          />
-        </div>
-        <ul className={np.strip} aria-label={t.postPhotos}>
-          {items.map((it, i) => (
-            <li key={it.key} className={np.stripItem}>
-              <button type="button" className={np.stripBtn} onClick={() => startEdit(it.key)} aria-label={t.editPhoto(i + 1)}>
-                <Thumb blob={it.thumb} alt={t.photoAlt(i + 1)} />
+        {first ? (
+          <>
+            <div className={np.hero}>
+              <button type="button" className={np.coverBig} onClick={() => startEdit(first.key)} aria-label={t.editPhoto(1)}>
+                <Thumb blob={first.thumb} alt="" />
+                <span className={np.editBadge} aria-hidden="true">
+                  <CropIcon size={16} />
+                </span>
               </button>
-              <button type="button" className={np.remove} aria-label={t.removePhoto(i + 1)} onClick={it.remove}>
-                <CloseIcon size={14} />
-              </button>
-            </li>
-          ))}
-          {first && (
-            <li>
+              {photoStrip}
+            </div>
+            <TextArea
+              label={t.caption}
+              hideLabel
+              placeholder={t.captionPlaceholder}
+              value={caption}
+              rows={2}
+              maxLength={POST_CAPTION_MAX}
+              onChange={(e) => setCaption(e.target.value)}
+            />
+          </>
+        ) : (
+          <>
+            <div className={np.composer}>
               {fileInput(
                 <>
-                  <ImagesIcon size={22} />
+                  <PlusIcon size={26} />
                   <span className="visually-hidden">{t.choosePhotos}</span>
                 </>,
-                np.add,
+                `${np.cover} ${np.coverEmpty}`,
               )}
-            </li>
-          )}
-          <li>
-            <button
-              type="button"
-              className={np.add}
-              disabled={full}
-              aria-disabled={full || undefined}
-              onClick={() => setCamera(true)}
-            >
-              <CameraIcon size={22} />
-              <span className="visually-hidden">{t.takePhoto}</span>
-            </button>
-          </li>
-        </ul>
+              <TextArea
+                label={t.caption}
+                hideLabel
+                placeholder={t.captionPlaceholder}
+                value={caption}
+                rows={4}
+                maxLength={POST_CAPTION_MAX}
+                onChange={(e) => setCaption(e.target.value)}
+              />
+            </div>
+            {photoStrip}
+          </>
+        )}
         {busy && <p className="muted">{t.processing}</p>}
         <div className={np.rows}>
           {row('catch', t.linkCatch, catchValue)}

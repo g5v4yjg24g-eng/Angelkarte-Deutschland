@@ -277,7 +277,7 @@ export function PhotoEditor({
         ) : !src ? (
           <p role="status">{t.loading}</p>
         ) : (
-          <div className={styles.canvasBox}>
+          <div className={styles.canvasBox} style={{ '--ar': aspectOf(src, state) } as React.CSSProperties}>
             <canvas ref={canvasRef} className={styles.canvas} />
             {(tool === 'crop' || tool === 'center' || tool === 'rotate') && <span className={styles.grid} aria-hidden="true" />}
           </div>
