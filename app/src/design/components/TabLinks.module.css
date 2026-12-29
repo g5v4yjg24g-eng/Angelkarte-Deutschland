@@ -10,6 +10,10 @@
   display: grid;
   place-items: center;
   min-height: var(--touch);
+  min-width: 0;
+  padding: 0 var(--space-2);
+  text-align: center;
+  overflow-wrap: anywhere;
   border-radius: var(--radius-full);
   color: inherit;
   font-weight: 600;
