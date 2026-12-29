@@ -48,6 +48,7 @@ type Kind =
   | "report_new"
   | "feedback_new"
   | "feedback_reply"
+  | "post_tag"
   | "session_pause"
   | "session_resume"
   | "session_end"
@@ -227,6 +228,13 @@ function message(
         title: "Fangpunkt",
         body: "Wir haben auf dein Feedback geantwortet.",
         path: "/mehr/feedback",
+      };
+    // Markierung in einem Beitrag: nur der Name, nie die Beschreibung des Beitrags
+    case "post_tag":
+      return {
+        title: "Markiert",
+        body: `${name} hat dich in einem Beitrag markiert.`,
+        path: "/profil/markiert",
       };
     case "test":
       return {

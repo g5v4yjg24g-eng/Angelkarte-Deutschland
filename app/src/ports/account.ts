@@ -11,6 +11,7 @@ import type { StartRequest } from '../domain/tripStart';
 import type { AppNotification } from '../domain/notifications';
 import type { TripInvite, TripReply } from '../domain/tripInvites';
 import type { FeedPost } from '../domain/feed';
+import type { PostTag } from '../domain/postTags';
 import type { ProfileExtrasPayload, PublicProfile, UserHit } from '../domain/userProfile';
 import type { AchVisibility, RemoteAchievements } from '../domain/sharedAchievements';
 import type { RemoteDex } from '../domain/fischdex';
@@ -176,6 +177,14 @@ export interface AccountProvider {
       lengthCm?: number | undefined;
     },
   ): Promise<void>;
+  /** Markierungen eines eigenen Beitrags setzen (ersetzt die aktiven; Unzulässige überspringt der Server) */
+  setPostTags(postId: string, tags: PostTag[]): Promise<void>;
+  /** Markierung entfernen: die eigene (markierte Person) oder – als Verfasser – die einer anderen Person */
+  removePostTag(postId: string, userId: string): Promise<void>;
+  /** Markierungen für Beiträge (nur aktive, nur an sichtbaren Beiträgen) */
+  postTags(postIds: string[]): Promise<Map<string, PostTag[]>>;
+  /** Beiträge, in denen eine Person markiert ist (Reiter „Markiert“) */
+  taggedPosts(userId: string, before?: string): Promise<FeedPost[]>;
   /** Beitrag samt Fotos vom Server entfernen (fehlt er schon, ist das kein Fehler) */
   deleteSharedPost(id: string): Promise<void>;
   /** Feed: eigene Beiträge und die von Freunden, neueste zuerst; `before` = Zeit des letzten geladenen Beitrags */

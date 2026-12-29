@@ -494,3 +494,12 @@ export const TagPersonIcon = (p: IconProps) => (
     <path d="M6.500 19c.7-2.600 2.700-4 5.500-4s4.800 1.400 5.500 4" />
   </Icon>
 );
+
+export const GridIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="4" y="4" width="7" height="7" rx="1" />
+    <rect x="13" y="4" width="7" height="7" rx="1" />
+    <rect x="4" y="13" width="7" height="7" rx="1" />
+    <rect x="13" y="13" width="7" height="7" rx="1" />
+  </Icon>
+);

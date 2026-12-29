@@ -29,6 +29,7 @@ import {
   POST_CAPTION_MAX,
 } from '../../domain/profile';
 import { CatchInfoFields } from './CatchInfoFields';
+import { TagPeopleSheet, type DraftTag } from './TagPeopleSheet';
 import { processPhoto, type ProcessedPhoto } from '../../lib/processPhoto';
 import { PhotoEditor } from '../photoedit/PhotoEditor';
 import { useObjectUrl } from '../../lib/useObjectUrl';
@@ -50,7 +51,7 @@ interface Pending {
   edit?: EditState;
 }
 
-type SheetKind = 'catch' | 'info' | 'visibility';
+type SheetKind = 'catch' | 'info' | 'visibility' | 'tags';
 
 function Thumb({ blob, alt }: { blob: Blob | undefined; alt: string }) {
   const url = useObjectUrl(blob);
@@ -81,6 +82,8 @@ export function NewPostPage() {
   const [lengthError, setLengthError] = useState<string>();
   /** Highlight einer gemeinsamen Session (Paket 8b) – nur bewusst, Standard aus */
   const [asHighlight, setAsHighlight] = useState(false);
+  /** markierte Personen (je Foto über dessen Schlüssel; Nummer im Beitrag ergibt sich beim Speichern) */
+  const [tags, setTags] = useState<DraftTag[]>([]);
 
   // Session-Zusammenfassung (Paket 12): einmal erstellen und als erstes Bild einfügen
   const summaryOf = params.get('session') ?? '';
@@ -180,6 +183,7 @@ export function NewPostPage() {
         ...(storedUserId() ? { share: 'pending' as const, accountId: storedUserId() } : {}),
         photos: pending.map((p) => p.photo),
         catchPhotoIds: takenFromCatch.map((p) => p.id),
+        tags: postTags,
       });
       void navigate('/profil');
     } catch {
@@ -223,6 +227,15 @@ export function NewPostPage() {
       remove: () => setPending((all) => all.filter((x) => x.key !== p.key)),
     })),
   ];
+  // Markierungen mit der Nummer des Fotos im Beitrag; nicht bei „Nur ich“, nicht für entfernte Fotos
+  const tagPhotos = items.map((it) => ({ key: it.key, blob: it.thumb }));
+  const taggingAllowed = highlight || visibility !== 'private';
+  const postTags = taggingAllowed
+    ? tags.flatMap(({ photoKey, ...rest }) => {
+        const photoIndex = items.findIndex((it) => it.key === photoKey);
+        return photoIndex < 0 ? [] : [{ ...rest, photoIndex }];
+      })
+    : [];
   const first = items[0];
   const editingItem = pending.find((p) => p.key === editing);
 
@@ -356,6 +369,11 @@ export function NewPostPage() {
           {row('catch', t.linkCatch, catchValue)}
           {row('info', t.catchInfo.rowLabel, infoValue || t.catchInfo.none)}
           {!highlight && row('visibility', t.visibilityLabel, t.visibility[visibility])}
+          {storedUserId() && taggingAllowed && !!first && row(
+            'tags',
+            de.profile.tags.row,
+            postTags.length ? de.profile.tags.rowCount(postTags.length) : de.profile.tags.rowNone,
+          )}
         </div>
         {groupId && storedUserId() && (
           <label className={styles.highlightPick}>
@@ -422,6 +440,14 @@ export function NewPostPage() {
           <Button onClick={() => setSheet(undefined)}>{t.catchInfo.ok}</Button>
         </div>
       </Sheet>
+
+      <TagPeopleSheet
+        open={sheet === 'tags'}
+        onClose={() => setSheet(undefined)}
+        photos={tagPhotos}
+        tags={tags.filter((x) => items.some((it) => it.key === x.photoKey))}
+        onChange={setTags}
+      />
 
       {camera && (
         <CameraView

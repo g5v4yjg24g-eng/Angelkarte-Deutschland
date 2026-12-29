@@ -21,6 +21,7 @@ export const NOTIFICATION_KINDS = [
   'session_resume',
   'session_end',
   'feedback_reply',
+  'post_tag',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -186,6 +187,11 @@ export function notificationPath(n: AppNotification): string | undefined {
       return '/wetter/kalender';
     case 'feedback_reply':
       return '/mehr/feedback';
+    case 'post_tag':
+      // der Beitrag gehört einer anderen Person; ist er nicht mehr sichtbar, bleibt der Reiter „Markiert“
+      return n.post
+        ? `/profil/nutzer/${encodeURIComponent(n.post.authorUsername)}/beitraege?ab=${encodeURIComponent(n.post.createdAt)}`
+        : '/profil/markiert';
   }
 }
 

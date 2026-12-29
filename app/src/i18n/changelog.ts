@@ -4,6 +4,16 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-21',
+    title: 'Personen markieren',
+    items: [
+      'Beitrag: In „Personen markieren“ das Foto antippen und eine Person wählen – möglich bei Personen, die dir folgen und denen du folgst.',
+      'Markiert: Die Person bekommt eine Mitteilung, auch auf dem Sperrbildschirm.',
+      'Profil: Im Reiter „Markiert“ stehen Beiträge, in denen jemand markiert ist – getrennt von den eigenen Fotos.',
+      'Entfernen: Die markierte Person und der Verfasser können die Markierung jederzeit entfernen.',
+    ],
+  },
+  {
     id: '2026-12-31-20',
     title: 'Neuer Beitrag, Fotos bearbeiten',
     items: [
