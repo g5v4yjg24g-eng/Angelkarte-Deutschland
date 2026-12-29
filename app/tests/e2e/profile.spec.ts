@@ -288,6 +288,46 @@ test('PRF-7: Kommentar-Fenster schließt beim Herunterziehen, kurzes Ziehen fede
   await expect(sheet).toBeHidden();
 });
 
+test('PRF-15: Foto-Karussell – Wischen mit leichter senkrechter Abweichung blättert weiter, die Seite scrollt nicht mit', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Touch über CDP');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/profil/neu');
+  await waitForApp(page);
+  await page
+    .getByLabel('Fotos wählen')
+    .setInputFiles([await jpeg(page, '#27ae60'), await jpeg(page, '#c0392b')]);
+  await expect(page.getByRole('img', { name: 'Foto 2' })).toBeVisible();
+  await page.getByRole('button', { name: 'Posten' }).click();
+  await page.getByRole('list', { name: 'Beiträge' }).getByRole('link').first().click();
+  const list = page.getByRole('list', { name: 'Fotos' });
+  await expect(list).toBeVisible();
+  const box = (await list.boundingBox()) as { x: number; y: number; width: number; height: number };
+  const y = box.y + box.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, yy: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: yy }] });
+  const scrollBefore = await page.evaluate(() => document.getElementById('main')?.scrollTop ?? 0);
+  await touch('touchStart', 300, y);
+  // Finger driftet beim Wischen leicht nach unten
+  for (const [dx, dy] of [
+    [-8, 4],
+    [-24, 9],
+    [-60, 14],
+    [-120, 20],
+    [-180, 24],
+  ] as const)
+    await touch('touchMove', 300 + dx, y + dy);
+  await touch('touchEnd', 120, y + 24);
+  const second = page.getByRole('listitem', { name: 'Foto 2 von 2' });
+  await expect.poll(async () => Math.abs(((await second.boundingBox())?.x ?? 999) - box.x)).toBeLessThan(2);
+  const scrollAfter = await page.evaluate(() => document.getElementById('main')?.scrollTop ?? 0);
+  expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThan(2);
+});
+
 /** JPEG mit zwei Hälften: links `left`, rechts `right` */
 async function twoTone(page: Page, left: string, right: string) {
   const bytes = await page.evaluate(

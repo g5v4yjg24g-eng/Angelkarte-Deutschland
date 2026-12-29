@@ -3,8 +3,16 @@
 // werden beim Ziehen mit `translate3d` bewegt – das erledigt die Grafikkarte, ohne Scrollen, Einrasten oder neues Layout.
 // Beim Loslassen gleitet die Seite per Übergang ins Ziel (bei reduzierter Bewegung sofort). Senkrecht scrollt weiter die
 // Seite (touch-action: pan-y). Maus (Ziehen, seitliches Trackpad) und Pfeiltasten gehen ebenfalls.
-import { startTransition, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
-import { swipeAxis, swipeTarget } from '../domain/swipe';
+import {
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type WheelEvent,
+} from 'react';
+import { CAROUSEL_LOCK_PX, CAROUSEL_RATIO, swipeAxis, swipeTarget } from '../domain/swipe';
 
 const SETTLE_MS = 260;
 const EDGE_RESIST = 0.35;
@@ -33,7 +41,8 @@ export function usePhotoCarousel(count: number, onChange?: (index: number) => vo
     const el = ref.current;
     if (!el) return;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const transition = animate && !reduce ? `transform ${SETTLE_MS}ms cubic-bezier(0.22, 0.8, 0.3, 1)` : 'none';
+    const transition =
+      animate && !reduce ? `transform ${SETTLE_MS}ms cubic-bezier(0.22, 0.8, 0.3, 1)` : 'none';
     const value = `translate3d(calc(${-current.current * 100}% + ${offsetPx}px), 0, 0)`;
     const kids = el.children;
     const from = all ? 0 : Math.max(0, current.current - 1);
@@ -56,6 +65,33 @@ export function usePhotoCarousel(count: number, onChange?: (index: number) => vo
     startTransition(() => setIndex(next));
     if (changed) window.setTimeout(() => onChangeRef.current?.(next), 0);
   };
+
+  // Waagerechtes Wischen sofort gegen das Scrollen der Seite sichern: Mit `touch-action: pan-y` übernimmt der Browser
+  // schon bei kleiner senkrechter Bewegung das Scrollen und schickt `pointercancel` – das Foto sprang zurück (Fehler
+  // Nutzer 2026-12-29, iPhone). Ein nicht passiver `touchmove` verhindert das, sobald die Richtung waagerecht ist.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || count < 2) return;
+    let start: { x: number; y: number } | undefined;
+    let axis: 'x' | 'y' | undefined;
+    const onStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      start = e.touches.length === 1 && t ? { x: t.clientX, y: t.clientY } : undefined;
+      axis = undefined;
+    };
+    const onMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!start || !t || e.touches.length !== 1) return;
+      axis ??= swipeAxis(t.clientX - start.x, t.clientY - start.y, CAROUSEL_LOCK_PX, CAROUSEL_RATIO);
+      if (axis === 'x' && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+    };
+  }, [count]);
 
   // Seiten nachträglich weniger geworden (Fotos werden geladen oder entfernt)
   useEffect(() => {
@@ -87,7 +123,7 @@ export function usePhotoCarousel(count: number, onChange?: (index: number) => vo
         const d = drag.current;
         if (!d || !e.isPrimary) return;
         const dx = e.clientX - d.x;
-        d.axis ??= swipeAxis(dx, e.clientY - d.y);
+        d.axis ??= swipeAxis(dx, e.clientY - d.y, CAROUSEL_LOCK_PX, CAROUSEL_RATIO);
         if (d.axis !== 'x') return;
         if (e.pointerType === 'mouse') (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
         const beyond = (current.current === 0 && dx > 0) || (current.current === count - 1 && dx < 0);
