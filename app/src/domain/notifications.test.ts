@@ -260,4 +260,28 @@ describe('Spot-Angebote in den Mitteilungen (SPOT-6)', () => {
     expect(n).toMatchObject({ kind: 'feedback_reply', username: 'Fangpunkt', displayName: 'Fangpunkt' });
     expect(n && notificationPath(n)).toBe('/mehr/feedback');
   });
+
+  it('Markierung in einem Beitrag: führt zum Beitrag, sonst zum Reiter „Markiert“', () => {
+    const base = {
+      id: 'n2',
+      kind: 'post_tag',
+      actor_id: 'u-anna',
+      actor_username: 'anna',
+      actor_display_name: 'Anna',
+      ref: '11111111-1111-4111-8111-111111111111',
+      created_at: '2026-12-29T09:00:00Z',
+      is_read: false,
+    };
+    const [seen, gone] = parseNotifications([
+      {
+        ...base,
+        post_author_username: 'anna',
+        post_created_at: '2026-12-28T18:00:00Z',
+        post_is_mine: false,
+      },
+      { ...base, id: 'n3' },
+    ]);
+    expect(seen && notificationPath(seen)).toBe('/profil/nutzer/anna/beitraege?ab=2026-12-28T18%3A00%3A00Z');
+    expect(gone && notificationPath(gone)).toBe('/profil/markiert');
+  });
 });

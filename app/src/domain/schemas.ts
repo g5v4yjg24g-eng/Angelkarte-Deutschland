@@ -2,6 +2,7 @@
 // Datenbank-Schreibzugriffen, Import und (ab M5) Formularen.
 import { z } from 'zod';
 import { WeatherSnapshotSchema } from './weather';
+import { MAX_TAGS, PostTagSchema } from './postTags';
 import { GaugeSnapshotSchema } from './gauges';
 import { pauseIssue } from './session';
 import { STATE_CODES } from './water';
@@ -336,6 +337,8 @@ export const PostSchema = MetaSchema.extend({
   visibilityAssumed: z.literal(true).optional(),
   /** Highlight einer gemeinsamen Session (Paket 8b): sichtbar nur für deren Teilnehmer */
   groupId: id.optional(),
+  /** Markierte Personen (Wunsch Nutzer 2026-12-29): nur gegenseitig folgende; Stand wird mit dem Konto abgeglichen */
+  tags: z.array(PostTagSchema).max(MAX_TAGS).optional(),
   /**
    * Teilen über das Konto (Etappe 2, Wunsch Nutzer 2026-11-03): fehlt = nur auf diesem Gerät,
    * `pending` = soll hochgeladen werden, `shared` = auf dem Server, `unshare` = soll vom Server entfernt werden

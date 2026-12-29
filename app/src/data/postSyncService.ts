@@ -116,6 +116,7 @@ export async function syncPosts(
         lengthCm: p.lengthCm,
         groupId: p.groupId,
       });
+      if (p.tags?.length) await account.setPostTags(p.id, p.tags);
       // hochgeladen ist der Stand `p.rev`; spätere Änderungen zieht der nächste Lauf nach
       await db.posts
         .where('id')
@@ -141,6 +142,8 @@ export async function syncPosts(
         speciesId: p.speciesId,
         lengthCm: p.lengthCm,
       });
+      // Markierungen nachziehen (auch das Leeren); fehlt das Feld, wurde nie markiert
+      if (p.tags) await account.setPostTags(p.id, p.tags);
       await db.posts
         .where('id')
         .equals(p.id)

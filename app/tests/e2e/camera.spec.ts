@@ -178,12 +178,15 @@ test('CAM-7: Das Formular „Neuer Beitrag“ bleibt beim Wischen an seinem Plat
   await page.goto('/profil/neu');
   await waitForApp(page);
   // sehr langer Eintrag im Auswahlfeld (Fang mit langem Gewässernamen) darf nichts aufweiten
-  await page.locator('select').first().evaluate((s) => {
+  await page.getByRole('button', { name: /^Mit Fang verknüpfen/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Mit Fang verknüpfen' });
+  await sheet.locator('select').evaluate((s) => {
     const o = document.createElement('option');
     o.textContent =
       'Fang · Hecht · 72 cm · Naturschutzgebiet Baggersee Hohendeicher See Nordufer Angelstelle Drei · 21.10.2026';
     s.appendChild(o);
   });
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
   const form = page.locator('form');
   const geometry = () =>
     page.evaluate(() => {
@@ -217,7 +220,8 @@ test('CAM-7: Das Formular „Neuer Beitrag“ bleibt beim Wischen an seinem Plat
   }
   const after = await geometry();
   expect(after).toEqual(before);
-  // senkrecht scrollen geht weiter
+  // senkrecht scrollen geht weiter (das Formular ist kurz geworden: Platz schaffen)
+  await form.evaluate((f) => ((f as HTMLElement).style.paddingBottom = '1500px'));
   await page.locator('#main').evaluate((m) => m.scrollBy(0, 200));
   expect(await page.locator('#main').evaluate((m) => m.scrollTop)).toBeGreaterThan(0);
 });

@@ -130,6 +130,14 @@ async function fakeSupabase(
   const avatars = new Map<string, string>();
   // Lesezeichen (Paket 7b): gespeicherte Beitrags-IDs in Reihenfolge des Speicherns
   const saves: string[] = [];
+  // Markierungen (Wunsch Nutzer 2026-12-29): Aufrufe von set_post_tags/remove_post_tag, Zeilen für post_tags_for,
+  // Beiträge für tagged_posts
+  const tagging = {
+    set: [] as { post: string; tags: { user: string; photo: number; x: number; y: number }[] }[],
+    removed: [] as { post: string; who: string }[],
+    rows: [] as Record<string, unknown>[],
+    tagged: [] as Record<string, unknown>[],
+  };
   // Gemeinsame Sessions (Paket 8a): Sessions aus Sicht von u-1, Teilnehmer je Session, Antworten
   type GroupMemberRow = {
     user_id: string;
@@ -1526,6 +1534,26 @@ async function fakeSupabase(
         cloud.rows.clear();
         return json(route, paths);
       }
+      case 'POST /rest/v1/rpc/set_post_tags': {
+        const b = req.postDataJSON() as { post: string; tags: { user: string; photo: number; x: number; y: number }[] };
+        tagging.set.push(b);
+        return json(route, null);
+      }
+      case 'POST /rest/v1/rpc/remove_post_tag': {
+        const b = req.postDataJSON() as { post: string; who: string };
+        tagging.removed.push(b);
+        tagging.rows = tagging.rows.filter((r) => !(r.post_id === b.post && r.user_id === b.who));
+        return json(route, null);
+      }
+      case 'POST /rest/v1/rpc/post_tags_for': {
+        const b = req.postDataJSON() as { posts: string[] };
+        return json(
+          route,
+          tagging.rows.filter((r) => b.posts.includes(r.post_id as string)),
+        );
+      }
+      case 'POST /rest/v1/rpc/tagged_posts':
+        return json(route, tagging.tagged);
       case 'POST /rest/v1/rpc/publish_post': {
         const b = req.postDataJSON() as {
           post_id: string;
@@ -1675,6 +1703,7 @@ async function fakeSupabase(
     mod: { value: mod },
     avatars: { value: avatars },
     saves: { value: saves },
+    tagging: { value: tagging },
     group: { value: group },
     people: { value: people },
     suggest: { value: suggest },
@@ -1683,6 +1712,7 @@ async function fakeSupabase(
     people: typeof people;
     group: typeof group;
     saves: typeof saves;
+    tagging: typeof tagging;
     avatars: typeof avatars;
     mod: typeof mod;
     likes: typeof likes;
@@ -2214,7 +2244,7 @@ test('PST-3: Beitrag sichern – angemeldet geht er mit Foto und Vorschaubild au
 
   await page.goto('/profil/neu');
   await waitForApp(page);
-  await expect(page.getByRole('radio', { name: 'Nur ich' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Sichtbar für/ })).toBeVisible();
   await page.getByLabel('Fotos wählen').setInputFiles(await jpeg(page));
   await page.getByLabel('Text').fill('Hecht vom Steg');
   await page.getByRole('button', { name: 'Posten' }).click();
@@ -2274,8 +2304,9 @@ test('PST-5: vor der Anmeldung gepostete Beiträge werden nach der Anmeldung aut
   await waitForApp(page);
   await page.getByLabel('Fotos wählen').setInputFiles(await jpeg(page));
   await page.getByLabel('Text').fill('Barsch am Morgen');
-  await page.getByRole('radio', { name: 'Alle' }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await page.getByRole('radio', { name: 'Alle' }).check({ force: true });
+  await page.getByRole('button', { name: /^Sichtbar für/ }).click();
+  await page.getByRole('dialog', { name: 'Sichtbar für' }).getByRole('radio', { name: 'Alle' }).check({ force: true });
+  await page.getByRole('dialog', { name: 'Sichtbar für' }).getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Posten' }).click();
   await expect(page.getByRole('list', { name: 'Beiträge' }).getByRole('link')).toHaveCount(1);
   expect(server.posts.size).toBe(0);
@@ -3857,9 +3888,11 @@ test('FEED-5: Fischart und Länge – gehen mit dem Beitrag auf den Server und s
   await page.goto('/profil/neu');
   await waitForApp(page);
   await page.getByLabel('Fotos wählen').setInputFiles(await jpegFile(page));
-  const info = page.getByRole('group', { name: 'Angaben zum Fang (freiwillig)' });
+  await page.getByRole('button', { name: /^Fischart & Länge/ }).click();
+  const info = page.getByRole('dialog', { name: 'Fischart & Länge' });
   await info.getByLabel('Fischart').selectOption({ label: 'Hecht' });
   await info.getByLabel('Länge in cm').fill('92');
+  await info.getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Posten' }).click();
   await expect.poll(() => [...calls.posts.values()].length).toBe(1);
   const sent = [...calls.posts.values()][0] as unknown as { species_id: string; length_cm: number };
@@ -4191,11 +4224,11 @@ test('GRP-3: Highlights – sichtbar in der Session und im Feed, eigener Fang al
   await waitForApp(page);
   await page.getByLabel('Fotos wählen').setInputFiles(await jpeg(page));
   const pick = page.getByRole('checkbox', { name: /Als Highlight der gemeinsamen Session teilen/ });
-  await expect(page.getByRole('radio', { name: 'Alle' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Sichtbar für/ })).toBeVisible();
   await pick.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await pick.check();
   // Sichtbarkeit wählt man bei Highlights nicht
-  await expect(page.getByRole('radio', { name: 'Alle' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Sichtbar für/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Posten' }).click();
   await expect
     .poll(() => [...calls.posts.values()].map((p) => (p as { group_session_id?: string }).group_session_id))
@@ -6526,5 +6559,92 @@ test('FDX-2: Fischdex – Arten gehen mit Jahr an den Server, Sichtbarkeit wähl
   await expect(page.getByRole('heading', { level: 1, name: 'Fremder Angler' })).toBeVisible();
   await page.waitForTimeout(300);
   await expect(page.getByRole('region', { name: /^Fischdex/ })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('TAG-1: Person im neuen Beitrag markieren – Foto antippen, Person wählen, Markierung geht mit dem Beitrag zum Server', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  const calls = await fakeSupabase(page, [], [{ ...ANNA }]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signInWithProfile(page, 'kevin');
+  await page.goto('/profil/neu');
+  await waitForApp(page);
+  // ohne Foto keine Zeile
+  await expect(page.getByRole('button', { name: /^Personen markieren/ })).toHaveCount(0);
+  await page.getByLabel('Fotos wählen').setInputFiles(await jpegFile(page));
+  await page.getByRole('button', { name: /^Personen markieren/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Personen markieren' });
+  await animationsDone(sheet);
+  await sheet.getByRole('button', { name: 'Foto antippen, um eine Person zu markieren' }).click();
+  await sheet.getByRole('button', { name: /Anna/ }).click();
+  await expect(sheet.getByRole('button', { name: 'Markierung von Anna entfernen' })).toBeVisible();
+  await sheet.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('button', { name: /^Personen markieren/ })).toContainText('1 Person');
+
+  // „Nur ich“: keine Markierungen (nur sichtbare Beiträge)
+  await page.getByRole('button', { name: /^Sichtbar für/ }).click();
+  const vis = page.getByRole('dialog', { name: 'Sichtbar für' });
+  await animationsDone(vis);
+  await vis.getByRole('radio', { name: 'Nur ich' }).check({ force: true });
+  await vis.getByRole('button', { name: 'Fertig' }).click();
+  await expect(page.getByRole('button', { name: /^Personen markieren/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Sichtbar für/ }).click();
+  await animationsDone(vis);
+  await vis.getByRole('radio', { name: 'Follower' }).check({ force: true });
+  await vis.getByRole('button', { name: 'Fertig' }).click();
+
+  await page.getByRole('button', { name: 'Posten' }).click();
+  await expect.poll(() => calls.tagging.set.length).toBe(1);
+  const sent = calls.tagging.set[0];
+  expect(sent?.tags).toHaveLength(1);
+  expect(sent?.tags[0]).toMatchObject({ user: 'u-anna', photo: 0 });
+  expect(sent?.tags[0]?.x).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test('TAG-2: markierte Person im Feed – Namen zeigen, eigene Markierung entfernen', async ({ page }) => {
+  const errors = collectErrors(page);
+  const calls = await fakeSupabase(page, [], [{ ...ANNA }], [FEED_ANNA]);
+  calls.tagging.rows.push(
+    { post_id: 'post-anna-1', user_id: 'u-1', username: 'kevin', display_name: 'Kevin', photo_index: 0, x: 0.3, y: 0.6 },
+    { post_id: 'post-anna-1', user_id: 'u-bert', username: 'bert', display_name: 'Bert', photo_index: 0, x: 0.7, y: 0.4 },
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signInWithProfile(page, 'kevin');
+  await page.goto('/feed');
+  await waitForApp(page);
+  const card = page.getByRole('article', { name: /Beitrag von Anna/ });
+  await expect(card.getByText('Kevin')).toHaveCount(0);
+  await card.getByRole('button', { name: 'Markierte Personen zeigen' }).click();
+  await expect(card.getByRole('link', { name: 'Kevin' })).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Bert' })).toBeVisible();
+  // nur die eigene Markierung lässt sich entfernen (Anna ist die Verfasserin, nicht ich)
+  await expect(card.getByRole('button', { name: 'Markierung von Bert entfernen' })).toHaveCount(0);
+  await card.getByRole('button', { name: 'Markierung von Kevin entfernen' }).click();
+  await expect.poll(() => calls.tagging.removed).toEqual([{ post: 'post-anna-1', who: 'u-1' }]);
+  await expect(card.getByRole('link', { name: 'Kevin' })).toHaveCount(0);
+  await expect(card.getByRole('link', { name: 'Bert' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('TAG-3: Profil – Reiter Beiträge | Markiert trennt eigene von markierten Fotos', async ({ page }) => {
+  const errors = collectErrors(page);
+  const calls = await fakeSupabase(page, [], [{ ...ANNA }], [FEED_ANNA]);
+  calls.tagging.tagged.push(FEED_ANNA);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signInWithProfile(page, 'kevin');
+  await page.goto('/profil');
+  await waitForApp(page);
+  const tabs = page.getByRole('navigation', { name: 'Ansicht' });
+  await expect(tabs.getByRole('link', { name: 'Beiträge' })).toHaveAttribute('aria-current', 'page');
+  await tabs.getByRole('link', { name: 'Markiert' }).click();
+  await expect(page).toHaveURL(/\/profil\/markiert$/);
+  const tile = page.getByRole('link', { name: /Beitrag von Anna, in dem markiert/ });
+  await expect(tile).toBeVisible();
+  await expect(tile.getByText('Anna')).toBeVisible();
+  await tabs.getByRole('link', { name: 'Beiträge' }).click();
+  await expect(page).toHaveURL(/\/profil$/);
   expect(errors).toEqual([]);
 });

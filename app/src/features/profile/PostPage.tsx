@@ -20,6 +20,7 @@ import { Sheet } from '../../design/components/Sheet';
 import { getDb } from '../../data/db';
 import {
   postReactions,
+  removeLocalTag,
   removePost,
   toggleLike,
   toggleProfileHighlight,
@@ -50,6 +51,8 @@ import { CommentsSheet } from './CommentsSheet';
 import { ReactionBar } from '../reactions/ReactionBar';
 import { ServerCommentsSheet } from '../reactions/ServerCommentsSheet';
 import { useServerReactions } from '../reactions/useServerReactions';
+import { usePostTags } from '../feed/usePostTags';
+import { PhotoTags } from './PhotoTags';
 import { VisibilityField } from './NewPostPage';
 import type { ProfileState } from './ProfilePage';
 import { usePhotos, usePosts, useProfile } from './usePhoto';
@@ -230,6 +233,8 @@ function PostCard({ post }: { post: Post }) {
   // geteilt + angemeldet: Reaktionen vom Server
   const server = !post.deletedAt && !!storedUserId() && shareStatus(post) === 'shared';
   const srv = useServerReactions([post.id], server);
+  const serverTags = usePostTags(server ? [post.id] : []);
+  const shownTags = server ? serverTags.tagsOf(post.id) : (post.tags ?? []);
   const haptics = useHaptics();
   const likedNow = server
     ? srv.get(post.id).liked
@@ -302,6 +307,16 @@ function PostCard({ post }: { post: Post }) {
             ))}
           </ul>
           <canvas ref={canvasRef} className={styles.pikeLayer} aria-hidden="true" />
+          <PhotoTags
+            tags={shownTags}
+            photoIndex={index}
+            me={storedUserId() ?? undefined}
+            authorId={storedUserId() ?? undefined}
+            onRemove={(x) => {
+              if (server) serverTags.remove(post.id, x.userId);
+              void removeLocalTag(post.id, x.userId);
+            }}
+          />
         </div>
         {total > 1 && (
           <p

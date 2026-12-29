@@ -18,6 +18,7 @@ import { getDb, type FangpunktDB } from './db';
 import { repo } from './repository';
 import { ValidationError } from './errors';
 import type { NewPhoto } from './catchService';
+import type { PostTag } from '../domain/postTags';
 
 function photoRows(photos: NewPhoto[], ownerType: Photo['ownerType'], ownerId: string): Photo[] {
   const now = nowIso();
@@ -106,6 +107,8 @@ export async function createPost(
     lengthCm?: number | undefined;
     /** Highlight einer gemeinsamen Session (Paket 8b) */
     groupId?: string | undefined;
+    /** markierte Personen (nur gegenseitig folgende) */
+    tags?: PostTag[] | undefined;
     /** `pending`: mit dem Konto sichern (Etappe 2); `accountId` = angemeldetes Konto */
     share?: 'pending';
     accountId?: string | undefined;
@@ -143,6 +146,7 @@ export async function createPost(
       ...(args.speciesId ? { speciesId: args.speciesId } : {}),
       ...(args.lengthCm !== undefined ? { lengthCm: args.lengthCm } : {}),
       ...(args.groupId ? { groupId: args.groupId } : {}),
+      ...(args.tags?.length ? { tags: args.tags } : {}),
       ...(args.share ? { share: args.share } : {}),
       ...(args.accountId ? { accountId: args.accountId } : {}),
     });
@@ -156,6 +160,8 @@ export const updatePost = (
     visibility: NonNullable<Post['visibility']>;
     speciesId?: string | undefined;
     lengthCm?: number | undefined;
+    /** Markierungen: fehlt = unverändert, leer = alle entfernt */
+    tags?: PostTag[] | undefined;
   },
   db: FangpunktDB = getDb(),
 ) =>
@@ -166,7 +172,15 @@ export const updatePost = (
     visibilityAssumed: undefined,
     speciesId: changes.speciesId || undefined,
     lengthCm: changes.lengthCm,
+    ...(changes.tags ? { tags: changes.tags } : {}),
   });
+
+/** Markierung am eigenen Beitrag entfernen (gilt auch für den Abgleich mit dem Konto) */
+export async function removeLocalTag(postId: string, userId: string, db: FangpunktDB = getDb()) {
+  const cur = await db.posts.get(postId);
+  if (!cur?.tags?.some((t) => t.userId === userId)) return;
+  await repo('posts', db).update(postId, { tags: cur.tags.filter((t) => t.userId !== userId) });
+}
 
 /** „Gefällt mir“ setzen oder zurücknehmen; liefert den neuen Stand. */
 export async function toggleLike(

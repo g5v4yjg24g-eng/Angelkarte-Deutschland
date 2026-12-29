@@ -2,7 +2,8 @@
 // Highlights nur unter Freunden; Beiträge, soweit der Server sie freigibt (Freunde bzw. „Alle“). Alles kommt vom
 // Server (user_profile, user_posts) – die App entscheidet nicht über Sichtbarkeit.
 import { useCallback, useEffect, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router';
+import { ProfileTabs, TaggedGrid } from './TaggedTab';
 import { de } from '../../i18n/de';
 import { Page } from '../../design/components/Page';
 import { Button } from '../../design/components/Button';
@@ -124,6 +125,9 @@ export function UserProfilePage() {
       live = false;
     };
   }, [account, userId, highlightKey]);
+
+  const [search] = useSearchParams();
+  const showTagged = search.get('tab') === 'markiert';
 
   if (!signedIn)
     return (
@@ -296,7 +300,16 @@ export function UserProfilePage() {
           </ul>
         </section>
       )}
-      <PostGrid username={p.username} posts={posts} onMore={() => void loadMore()} />
+      <ProfileTabs
+        active={showTagged ? 'tagged' : 'posts'}
+        postsTo={`/profil/nutzer/${p.username}`}
+        taggedTo={`/profil/nutzer/${p.username}?tab=markiert`}
+      />
+      {showTagged ? (
+        <TaggedGrid key={p.userId} userId={p.userId} own={false} />
+      ) : (
+        <PostGrid username={p.username} posts={posts} onMore={() => void loadMore()} />
+      )}
     </Page>
   );
 }

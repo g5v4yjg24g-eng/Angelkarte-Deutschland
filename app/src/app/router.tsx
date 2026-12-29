@@ -237,6 +237,13 @@ export const routes = [
                 ),
               },
               {
+                path: 'profil/markiert',
+                lazy: page(
+                  () => import('../features/profile/ProfilePage'),
+                  (m) => m.ProfileTaggedPage,
+                ),
+              },
+              {
                 path: 'profil/bearbeiten',
                 lazy: page(
                   () => import('../features/profile/EditProfilePage'),

@@ -1,0 +1,29 @@
+Direkt schreiben|FEHLER: permission denied for table post_tags
+Bert markieren|
+Carl (einseitig) übersprungen|
+Dora (blockiert) übersprungen|
+Selbst markieren übersprungen|
+Foto außerhalb|FEHLER: bad_tags
+Position außerhalb|FEHLER: bad_tags
+Privater Beitrag|FEHLER: private_post
+Dora nicht markiert|0
+Nochmal nur Bert|
+Anzahl aktiv|1
+Bert: Mitteilung (Liste)|post_tag:11111111-1111-4111-8111-111111111111
+Bert: Push|post_tag:
+Erneut setzen: keine zweite Mitteilung|
+Mitteilungen nach erneutem Setzen|1
+Bert sieht Markierung|bert@0:0.1/0.2
+Bert: Liste enthält Beitragsbezug|post_tag:anna
+Bert: Markiert-Reiter|Zwei Fotos
+Bert setzt Markierung von Anna nicht|FEHLER: not_found
+Carl entfernt fremde Markierung|FEHLER: not_found
+Carl sieht keine Markierung (Beitrag nicht sichtbar)|0
+Bert entfernt sich selbst|
+Danach nicht mehr sichtbar|0
+Markiert-Reiter leer|0
+Anna kann Bert nicht erneut markieren|
+Zeile bleibt als entfernt|removed:00000000-0000-0000-0000-0000000000b1
+Anna entfernt (Verfasserin) nicht vorhanden|FEHLER: not_found
+Ohne Anmeldung|
+Anonym: markieren|FEHLER: not signed in
