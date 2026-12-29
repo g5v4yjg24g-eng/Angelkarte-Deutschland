@@ -4,6 +4,17 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-18',
+    title: 'Knoten und Montagen überarbeitet',
+    items: [
+      'Albright-Knoten: Neu, verbindet eine dünne Hauptschnur mit einem dickeren Vorfach.',
+      'FG-Knoten: Die Animation zeigt jetzt jeden Schritt klar, bis zum festgezogenen Knoten.',
+      'Endbilder: Perfection Loop, Chirurgenknoten, Clinch und Uni enden jetzt in einem fertigen Knoten.',
+      'Spinn-Montage: Neu, Geflochtene mit Fluorocarbon-Vorfach (Albright- oder FG-Knoten) und Snap.',
+      'Montagen: Wirbel bei Haar-Montage und Fester Pose, Gummistopper statt Stopperknoten bei Laufpose und Deadbait.',
+    ],
+  },
+  {
     id: '2026-12-31-17',
     title: 'Beitrag mit Kamera',
     items: [

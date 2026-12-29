@@ -4,9 +4,9 @@ import { de } from '../../i18n/de';
 import { KNOTS } from './catalog';
 
 describe('Knoten-Katalog (KNT-2)', () => {
-  it('neun Knoten mit Namen und Kurzbeschreibung, eindeutige Adressen', () => {
-    expect(KNOTS).toHaveLength(9);
-    expect(new Set(KNOTS.map((k) => k.slug)).size).toBe(9);
+  it('zehn Knoten mit Namen und Kurzbeschreibung, eindeutige Adressen', () => {
+    expect(KNOTS).toHaveLength(10);
+    expect(new Set(KNOTS.map((k) => k.slug)).size).toBe(10);
     for (const k of KNOTS) {
       expect(de.knots.items[k.id].name).not.toBe('');
       expect(de.knots.items[k.id].short).not.toBe('');

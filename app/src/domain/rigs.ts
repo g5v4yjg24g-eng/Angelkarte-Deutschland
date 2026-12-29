@@ -8,7 +8,7 @@ import type { AnglerSpec, RodMove } from './angler';
 /**
  * line: Hauptschnur, line2: Vorfach/Haar, hardware: Haken und Ringe (Linie), metal: Wirbelkörper (Fläche),
  * weight: Blei, bead: Perle, float: Posenkörper, floatTip: Posenspitze, bait: Köder (Fläche), worm: Wurm (Strich),
- * stopper: Stopper/Posengummis, trail: Bahn des Köders (Köderführung, der Köder läuft sie ab), boat: Boot,
+ * stopper: Posengummis (Striche), rubber: Gummistopper (Fläche), trail: Bahn des Köders (Köderführung, der Köder läuft sie ab), boat: Boot,
  * bank: Ufer, angler: Angler (Strichfigur),
  * context: Grund oder Wasseroberfläche (gestrichelt)
  */
@@ -24,6 +24,7 @@ export type RigStyle =
   | 'bait'
   | 'worm'
   | 'stopper'
+  | 'rubber'
   | 'trail'
   | 'boat'
   | 'bank'

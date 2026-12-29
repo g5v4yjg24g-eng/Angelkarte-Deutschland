@@ -63,10 +63,10 @@ export const clinchDiagram: KnotDiagramSpec = {
         ...Array.from({ length: 6 }, (_, k) => ({
           id: `coil${k}`,
           style: 'line' as const,
-          chunks: [{ step: 0, d: `M${100 + 10 * k} 89 L${108 + 10 * k} 111` }],
+          chunks: [{ step: 0, d: `M${93 + 10 * k} 89 L${101 + 10 * k} 111` }],
           cross: 'O',
         })),
-        { id: 'end', style: 'line', chunks: [{ step: 0, d: 'M102 113 L112 129' }], cross: '' },
+        { id: 'end', style: 'line', chunks: [{ step: 0, d: 'M95 113 L105 129' }], cross: '' },
       ],
     },
   },
@@ -240,10 +240,10 @@ export const uniDiagram: KnotDiagramSpec = {
         ...Array.from({ length: 6 }, (_, k) => ({
           id: `coil${k}`,
           style: 'line' as const,
-          chunks: [{ step: 0, d: `M${100 + 10 * k} 89 L${108 + 10 * k} 111` }],
+          chunks: [{ step: 0, d: `M${93 + 10 * k} 89 L${101 + 10 * k} 111` }],
           cross: 'O',
         })),
-        { id: 'end', style: 'line', chunks: [{ step: 0, d: 'M156 112 L168 128' }], cross: '' },
+        { id: 'end', style: 'line', chunks: [{ step: 0, d: 'M149 112 L161 128' }], cross: '' },
       ],
     },
   },
@@ -276,13 +276,13 @@ function coils(
   step: number,
   y0 = 88,
   y1 = 112,
-  cross = 'O',
+  cross: string | string[] = 'O',
 ) {
   return Array.from({ length: n }, (_, k) => ({
     id: `${id}${k}`,
     style,
     chunks: [{ step: 0, d: `M${x0 + step * k} ${y0} L${x0 + step * k + 7} ${y1}` }],
-    cross,
+    cross: typeof cross === 'string' ? cross : (cross[k] ?? ''),
   }));
 }
 
@@ -321,10 +321,11 @@ export const doubleUniDiagram: KnotDiagramSpec = {
       width: 400,
       height: 200,
       strands: [
-        { id: 'a', style: 'line', chunks: [{ step: 0, d: 'M10 96 L236 96' }], cross: '' },
-        { id: 'b', style: 'line2', chunks: [{ step: 0, d: 'M390 104 L164 104' }], cross: '' },
-        ...coils('cb', 'line2', 168, 4, 8, 84, 116, 'OO'),
-        ...coils('ca', 'line', 204, 4, 8, 84, 116, 'OO'),
+        // die Enden der Schnüre enden unter den Windungen (sonst bleiben kleine Reststücke stehen)
+        { id: 'a', style: 'line', chunks: [{ step: 0, d: 'M10 96 L226 96' }], cross: '' },
+        { id: 'b', style: 'line2', chunks: [{ step: 0, d: 'M390 104 L184 104' }], cross: '' },
+        ...coils('cb', 'line2', 168, 4, 8, 84, 116, ['O', 'O', 'OO', 'OO']),
+        ...coils('ca', 'line', 204, 4, 8, 84, 116, ['OO', 'OO', 'OO', 'O']),
         { id: 'tb', style: 'line2', chunks: [{ step: 0, d: 'M164 82 L154 66' }], cross: '' },
         { id: 'ta', style: 'line', chunks: [{ step: 0, d: 'M238 118 L248 134' }], cross: '' },
       ],
@@ -360,16 +361,16 @@ export const surgeonDiagram: KnotDiagramSpec = {
       width: 400,
       height: 200,
       strands: [
-        { id: 'main', style: 'line', chunks: [{ step: 0, d: 'M4 100 L170 100' }], cross: '' },
-        { id: 'leader', style: 'line2', chunks: [{ step: 0, d: 'M396 100 L230 100' }], cross: '' },
+        { id: 'main', style: 'line', chunks: [{ step: 0, d: 'M4 100 L184 100' }], cross: '' },
+        { id: 'leader', style: 'line2', chunks: [{ step: 0, d: 'M396 100 L216 100' }], cross: '' },
         {
           id: 'knot',
           style: 'line',
-          chunks: [{ step: 0, d: `M182 78${trefoil(200, 104, 9, 170, -170)}` }],
+          chunks: [{ step: 0, d: `M195.4 78.3${trefoil(200, 104, 9, 170, -170)}` }],
           cross: 'UOU',
         },
-        { id: 'mainEnd', style: 'line', chunks: [{ step: 0, d: 'M218 78 L232 64' }], cross: '' },
-        { id: 'leaderEnd', style: 'line2', chunks: [{ step: 0, d: 'M186 128 L172 144' }], cross: '' },
+        { id: 'mainEnd', style: 'line', chunks: [{ step: 0, d: 'M195.4 78.3 L186 64' }], cross: '' },
+        { id: 'leaderEnd', style: 'line2', chunks: [{ step: 0, d: 'M210.7 78.3 L220 64' }], cross: '' },
       ],
     },
   },
@@ -389,7 +390,60 @@ function crisscross(x0: number, n: number, half: number, top: number, bottom: nu
   return d;
 }
 
-const FG_WRAP = `M10 100 L140 100 C148 100 148 82 156 82${crisscross(156, 10, 16, 82, 118)}`;
+/**
+ * FG-Knoten (überarbeitet 2026-12-28, Fehlerbericht Nutzer: ab der Mitte unübersichtlich): Die Geflochtene (blau,
+ * links straff gehalten) windet sich kreuzweise um das gespannte Vorfach (orange). Erst lockere Kreuzungen, dann
+ * dieselbe Strecke dicht (20 Kreuzungen), dann zwei halbe Schläge um das Vorfach, der Abschluss um die Hauptschnur
+ * und zuletzt der festgezogene Knoten – jeder Schritt zeigt den ganzen Knoten, nichts springt.
+ */
+function fgScene(o: {
+  n: number;
+  half: number;
+  hitches?: number;
+  lock?: number;
+  leaderFrom?: number;
+}): KnotDiagramSpec {
+  const xe = 156 + o.n * o.half;
+  const strands: StrandSpec[] = [
+    {
+      id: 'braid',
+      style: 'line',
+      chunks: [
+        { step: 0, d: `M10 100 L140 100 C148 100 148 82 156 82${crisscross(156, o.n, o.half, 82, 118)}` },
+      ],
+      cross: '',
+    },
+    {
+      id: 'leader',
+      style: 'line2',
+      chunks: [{ step: 0, d: `M390 100 L${o.leaderFrom ?? 150} 100` }],
+      cross: 'UO'.repeat(o.n / 2),
+    },
+  ];
+  const hitches = o.hitches ?? 0;
+  if (hitches) {
+    strands.push(...coils('hitch', 'line', xe + 8, hitches, 9, 84, 116));
+    const last = xe + 8 + 9 * (hitches - 1);
+    strands.push({
+      id: 'end',
+      style: 'line',
+      chunks: [{ step: 0, d: `M${last + 9} 118 L${last + 19} 134` }],
+      cross: '',
+    });
+  }
+  const lock = o.lock ?? 0;
+  if (lock) {
+    strands.push(...coils('lock', 'line', 104, lock, 9, 84, 116));
+    const last = 104 + 9 * (lock - 1);
+    strands.push({
+      id: 'lockEnd',
+      style: 'line',
+      chunks: [{ step: 0, d: `M${last + 2} 84 L${last + 12} 70` }],
+      cross: '',
+    });
+  }
+  return { width: 400, height: 200, strands };
+}
 
 export const fgDiagram: KnotDiagramSpec = {
   width: 400,
@@ -400,6 +454,7 @@ export const fgDiagram: KnotDiagramSpec = {
       style: 'line',
       chunks: [
         { step: 0, d: 'M10 100 L140 100' },
+        // erste, lockere Kreuzungen: die Geflochtene abwechselnd über und unter dem Vorfach
         { step: 1, d: `C148 100 148 82 156 82${crisscross(156, 10, 16, 82, 118)}` },
       ],
       cross: '',
@@ -407,39 +462,10 @@ export const fgDiagram: KnotDiagramSpec = {
     { id: 'leader', style: 'line2', chunks: [{ step: 0, d: 'M390 100 L150 100' }], cross: 'UO'.repeat(5) },
   ],
   scenes: {
-    // zwei halbe Schläge mit der Geflochtenen um das Vorfach
-    2: {
-      width: 400,
-      height: 200,
-      strands: [
-        { id: 'braid', style: 'line', chunks: [{ step: 0, d: FG_WRAP }], cross: '' },
-        {
-          id: 'leader',
-          style: 'line2',
-          chunks: [{ step: 0, d: 'M390 100 L150 100' }],
-          cross: 'UO'.repeat(5),
-        },
-        ...coils('hitch', 'line', 324, 2, 12, 84, 116),
-        { id: 'end', style: 'line', chunks: [{ step: 0, d: 'M344 118 L356 134' }], cross: '' },
-      ],
-    },
-    // Vorfach gekürzt, Abschluss mit halben Schlägen um die Hauptschnur
-    3: {
-      width: 400,
-      height: 200,
-      strands: [
-        { id: 'braid', style: 'line', chunks: [{ step: 0, d: FG_WRAP }], cross: '' },
-        {
-          id: 'leader',
-          style: 'line2',
-          chunks: [{ step: 0, d: 'M390 100 L160 100' }],
-          cross: 'UO'.repeat(5),
-        },
-        ...coils('hitch', 'line', 324, 2, 12, 84, 116),
-        ...coils('lock', 'line', 104, 3, 10, 84, 116),
-        { id: 'end', style: 'line', chunks: [{ step: 0, d: 'M126 84 L136 70' }], cross: '' },
-      ],
-    },
+    2: fgScene({ n: 20, half: 8 }),
+    3: fgScene({ n: 20, half: 8, hitches: 2 }),
+    4: fgScene({ n: 20, half: 8, hitches: 2, lock: 4, leaderFrom: 154 }),
+    5: fgScene({ n: 20, half: 5, hitches: 2, lock: 4, leaderFrom: 154 }),
   },
 };
 
@@ -492,25 +518,25 @@ export const perfectionDiagram: KnotDiagramSpec = {
         { id: 'end', style: 'line', chunks: [{ step: 0, d: 'M214 150 L300 126' }], cross: 'O' },
       ],
     },
-    // zugezogen
+    // zugezogen: Schlaufe und Knoten hängen am selben Strang, das Ende steckt unter dem Knoten
     4: {
       width: 400,
       height: 220,
       strands: [
-        { id: 'standing', style: 'line', chunks: [{ step: 0, d: 'M200 216 L200 166' }], cross: '' },
+        { id: 'standing', style: 'line', chunks: [{ step: 0, d: 'M200 216 L200 168' }], cross: '' },
         {
           id: 'loop',
           style: 'line',
-          chunks: [{ step: 0, d: 'M194 142 C170 100 174 30 200 26 C226 30 230 100 206 142' }],
+          chunks: [{ step: 0, d: 'M195.4 134.2 C165 100 170 28 200 24 C230 28 236 100 210.7 134.2' }],
           cross: '',
         },
         {
           id: 'knot',
           style: 'line',
-          chunks: [{ step: 0, d: `M186 140${trefoil(200, 154, 6, 170, -170)}` }],
-          cross: 'UUOU',
+          chunks: [{ step: 0, d: `M195.4 134.2${trefoil(200, 160, 9, 170, -170)}` }],
+          cross: 'OUOO',
         },
-        { id: 'end', style: 'line', chunks: [{ step: 0, d: 'M214 140 L236 128' }], cross: '' },
+        { id: 'end', style: 'line', chunks: [{ step: 0, d: 'M221 163 L243 149' }], cross: '' },
       ],
     },
   },
@@ -630,6 +656,86 @@ export const snellDiagram: KnotDiagramSpec = {
         },
         ...coils('coil', 'line', 82, 7, 9, 88, 114),
         { id: 'end', style: 'line', chunks: [{ step: 0, d: 'M148 114 L158 130' }], cross: '' },
+      ],
+    },
+  },
+};
+
+/** schräge Windungen quer über die Stränge bei y = 100, von x0 nach links (Albright) */
+function albrightWraps(id: string, x0: number, n: number, gap: number, cross: string): StrandSpec[] {
+  return Array.from({ length: n }, (_, k) => ({
+    id: `${id}${k}`,
+    style: 'line' as const,
+    chunks: [{ step: 0, d: `M${x0 - gap * k} 74 L${x0 - gap * k + 7} 126` }],
+    cross,
+  }));
+}
+
+/**
+ * Albright-Knoten (Wunsch Nutzer 2026-12-28): dünne Hauptschnur (blau, links) mit dickerem Vorfach (orange, rechts).
+ * Das Vorfach liegt als Schlaufe (geschlossenes Ende links), die Hauptschnur läuft durch die Schlaufe, wird in
+ * Richtung geschlossenes Ende um beide Vorfachstränge gewickelt und mit dem Ende zurück durch die Schlaufe gesteckt.
+ */
+const ALB_LEADER = 'M390 88 L160 88 C122 88 122 112 160 112 L252 112';
+export const albrightDiagram: KnotDiagramSpec = {
+  width: 400,
+  height: 200,
+  strands: [
+    { id: 'leader', style: 'line2', chunks: [{ step: 0, d: ALB_LEADER }], cross: '' },
+    {
+      id: 'main',
+      style: 'line',
+      chunks: [
+        // von links durch die Schlaufe, endet hinter den Schlaufensträngen
+        { step: 1, d: 'M10 100 L246 100' },
+      ],
+      cross: 'U',
+    },
+  ],
+  scenes: {
+    2: {
+      width: 400,
+      height: 200,
+      strands: [
+        { id: 'leader', style: 'line2', chunks: [{ step: 0, d: ALB_LEADER }], cross: '' },
+        { id: 'main', style: 'line', chunks: [{ step: 0, d: 'M10 100 L246 100' }], cross: 'U' },
+        ...albrightWraps('wrap', 238, 10, 7, 'OOO'),
+      ],
+    },
+    3: {
+      width: 400,
+      height: 200,
+      strands: [
+        { id: 'leader', style: 'line2', chunks: [{ step: 0, d: ALB_LEADER }], cross: '' },
+        { id: 'main', style: 'line', chunks: [{ step: 0, d: 'M10 100 L246 100' }], cross: 'U' },
+        ...albrightWraps('wrap', 238, 10, 7, 'OOO'),
+        {
+          id: 'end',
+          style: 'line',
+          chunks: [{ step: 0, d: 'M172 74 C152 76 140 92 118 108 L88 122' }],
+          cross: 'UUU',
+        },
+      ],
+    },
+    // zugezogen
+    4: {
+      width: 400,
+      height: 200,
+      strands: [
+        {
+          id: 'leader',
+          style: 'line2',
+          chunks: [{ step: 0, d: 'M390 94 L170 94 C152 94 152 106 170 106 L246 106' }],
+          cross: '',
+        },
+        { id: 'main', style: 'line', chunks: [{ step: 0, d: 'M10 100 L242 100' }], cross: 'U' },
+        ...albrightWraps('wrap', 230, 10, 5, 'OOO'),
+        {
+          id: 'end',
+          style: 'line',
+          chunks: [{ step: 0, d: 'M182 76 C170 80 160 96 146 104 L134 112' }],
+          cross: 'U',
+        },
       ],
     },
   },
