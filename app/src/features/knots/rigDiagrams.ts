@@ -88,6 +88,16 @@ function swivel(
   ];
 }
 
+/** Gummistopper auf der Hauptschnur: längliche Kapsel um (cx, cy) entlang der Richtung (ux, uy) */
+function rubberStopper(cx: number, cy: number, ux: number, uy: number): string {
+  const hl = 8;
+  const hw = 4.5;
+  const nx = -uy;
+  const ny = ux;
+  const c = (a: number, b: number) => `${r1(cx + ux * a + nx * b)} ${r1(cy + uy * a + ny * b)}`;
+  return `M${c(-hl, -hw)} L${c(hl, -hw)} L${c(hl, hw)} L${c(-hl, hw)} Z`;
+}
+
 const part = (id: string, step: number, style: RigStyle, d: string, label?: RigPart['label']): RigPart =>
   label ? { id, step, style, d, label } : { id, step, style, d };
 
@@ -217,10 +227,10 @@ const floatTip = (x: number, top: number) =>
 
 export const fixedFloatDiagram: RigDiagramSpec = {
   width: 400,
-  height: 302,
+  height: 334,
   parts: [
     part('surface', 0, 'context', 'M8 50 L392 50', { key: 'surface', x: 12, y: 42, anchor: 'start' }),
-    part('ground', 0, 'context', 'M8 284 L392 284', { key: 'ground', x: 12, y: 298, anchor: 'start' }),
+    part('ground', 0, 'context', 'M8 316 L392 316', { key: 'ground', x: 12, y: 330, anchor: 'start' }),
     part('line', 0, 'line', 'M392 8 C320 10 230 30 200 58 L200 126', {
       key: 'main',
       x: 388,
@@ -235,7 +245,7 @@ export const fixedFloatDiagram: RigDiagramSpec = {
       y: 112,
       anchor: 'start',
     }),
-    part('line2', 1, 'line', 'M200 126 L200 200'),
+    part('line2', 1, 'line', 'M200 126 L200 202'),
     part(
       'shots',
       1,
@@ -243,17 +253,18 @@ export const fixedFloatDiagram: RigDiagramSpec = {
       `${ellipse(200, 146, 5)} ${ellipse(200, 158, 5)} ${ellipse(200, 170, 5)} ${ellipse(200, 192, 3.5)}`,
       { key: 'shots', x: 216, y: 164, anchor: 'start' },
     ),
-    part('leader', 2, 'line2', 'M200 200 L200 216', { key: 'leader', x: 216, y: 212, anchor: 'start' }),
-    part('hook', 2, 'hardware', hook(200, 219, 'down', { k: 0.8 }), {
+    ...swivel('swivel', 2, 200, 214, 'v', { key: 'swivel', x: 216, y: 218, anchor: 'start' }),
+    part('leader', 2, 'line2', 'M200 230 L200 248', { key: 'leader', x: 216, y: 243, anchor: 'start' }),
+    part('hook', 2, 'hardware', hook(200, 251.5, 'down', { k: 0.8 }), {
       key: 'hook',
       x: 172,
-      y: 262,
+      y: 294,
       anchor: 'end',
     }),
-    part('bait', 3, 'bait', `${ellipse(190, 248, 3, 6.5)} ${ellipse(183, 243, 6.5, 3)}`, {
+    part('bait', 3, 'bait', `${ellipse(190, 280.5, 3, 6.5)} ${ellipse(183, 275.5, 6.5, 3)}`, {
       key: 'maggots',
       x: 216,
-      y: 254,
+      y: 286,
       anchor: 'start',
     }),
   ],
@@ -270,13 +281,12 @@ export const slidingFloatDiagram: RigDiagramSpec = {
       y: 72,
       anchor: 'end',
     }),
-    part('stopper', 0, 'stopper', 'M235 81.4 L245 86.1 M238 82.8 L235 74 M242 84.7 L246 76', {
-      key: 'stopper',
+    part('stopper', 0, 'rubber', rubberStopper(240, 83.8, -0.9, 0.425), {
+      key: 'rubberStopper',
       x: 252,
       y: 104,
       anchor: 'start',
     }),
-    part('bead', 1, 'bead', ellipse(222, 92.3, 5), { key: 'bead', x: 214, y: 118, anchor: 'start' }),
     part('float', 1, 'float', floatBody(200, 22), { key: 'slidingFloat', x: 184, y: 72, anchor: 'end' }),
     part('floatTip', 1, 'floatTip', floatTip(200, 22)),
     part('floatEye', 1, 'hardware', ellipse(200, 103, 3.5)),
@@ -286,7 +296,7 @@ export const slidingFloatDiagram: RigDiagramSpec = {
       y: 143,
       anchor: 'start',
     }),
-    part('bead2', 2, 'bead', ellipse(200, 160, 5)),
+    part('bead2', 2, 'bead', ellipse(200, 160, 5), { key: 'bead', x: 214, y: 165, anchor: 'start' }),
     ...swivel('swivel', 2, 200, 184, 'v', { key: 'swivel', x: 214, y: 188, anchor: 'start' }),
     part('leader', 3, 'line2', 'M200 200 L200 236', { key: 'leader', x: 214, y: 222, anchor: 'start' }),
     part('hook', 3, 'hardware', hook(200, 239.5, 'down', { k: 0.75 }), {
@@ -309,13 +319,14 @@ export const hairRigDiagram: RigDiagramSpec = {
   height: 192,
   parts: [
     part('ground', 0, 'context', 'M8 154 L392 154', { key: 'ground', x: 392, y: 172, anchor: 'end' }),
-    part('line', 0, 'line', mainLine(140, 290), MAIN_LABEL),
-    part('weight', 0, 'weight', ellipse(264, 140, 26, 12), { key: 'fixedWeight', x: 264, y: 172 }),
+    part('line', 0, 'line', mainLine(140, 238), MAIN_LABEL),
+    part('weight', 0, 'weight', ellipse(284, 140, 22, 12), { key: 'fixedWeight', x: 284, y: 172 }),
+    ...swivel('swivel', 0, 226, 140, 'h', { key: 'swivel', x: 226, y: 118 }),
     part('hook', 1, 'hardware', hook(146, 118, 'left'), { key: 'carpHook', x: 146, y: 98 }),
     part('hair', 1, 'line2', 'M106 121 C100 128 94 134 88 138', { key: 'hair', x: 58, y: 118 }),
-    part('leader', 2, 'line2', 'M238 140 C200 140 180 118 149.5 118', {
+    part('leader', 2, 'line2', 'M210 140 C192 140 176 118 149.5 118', {
       key: 'leaderKnotless',
-      x: 238,
+      x: 214,
       y: 190,
     }),
     part('wraps', 2, 'line2', 'M138 113 L132 123 M130 113 L124 123 M122 113 L116 123'),
@@ -342,13 +353,12 @@ export const deadbaitFloatDiagram: RigDiagramSpec = {
       y: 72,
       anchor: 'end',
     }),
-    part('stopper', 0, 'stopper', 'M235 81.4 L245 86.1 M238 82.8 L235 74 M242 84.7 L246 76', {
-      key: 'stopper',
+    part('stopper', 0, 'rubber', rubberStopper(240, 83.8, -0.9, 0.425), {
+      key: 'rubberStopper',
       x: 252,
       y: 104,
       anchor: 'start',
     }),
-    part('bead', 1, 'bead', ellipse(222, 92.3, 5), { key: 'bead', x: 214, y: 118, anchor: 'start' }),
     part('float', 1, 'float', floatBody(200, 22), { key: 'slidingFloat', x: 184, y: 72, anchor: 'end' }),
     part('floatTip', 1, 'floatTip', floatTip(200, 22)),
     part('floatEye', 1, 'hardware', ellipse(200, 103, 3.5)),
@@ -358,17 +368,28 @@ export const deadbaitFloatDiagram: RigDiagramSpec = {
       y: 143,
       anchor: 'start',
     }),
-    part('bead2', 2, 'bead', ellipse(200, 160, 5)),
+    part('bead2', 2, 'bead', ellipse(200, 160, 5), { key: 'bead', x: 214, y: 165, anchor: 'start' }),
     ...swivel('swivel', 2, 200, 184, 'v', { key: 'swivel', x: 214, y: 188, anchor: 'start' }),
     // Köderfisch zuerst in der Liste: liegt unter den Haken, erscheint aber erst im letzten Schritt
-    part('baitBody', 5, 'bait', 'M154 284 C154 270 176 266 200 266 C222 266 238 272 246 281 C238 291 222 297 200 297 C176 297 154 296 154 284 Z', {
-      key: 'deadbait',
-      x: 200,
-      y: 322,
-      anchor: 'middle',
-    }),
+    part(
+      'baitBody',
+      5,
+      'bait',
+      'M154 284 C154 270 176 266 200 266 C222 266 238 272 246 281 C238 291 222 297 200 297 C176 297 154 296 154 284 Z',
+      {
+        key: 'deadbait',
+        x: 200,
+        y: 322,
+        anchor: 'middle',
+      },
+    ),
     part('baitTail', 5, 'bait', 'M244 281 L268 266 L268 296 Z'),
-    part('leader', 3, 'line2', 'M200 196 L200 240.5', { key: 'steelLeader', x: 214, y: 222, anchor: 'start' }),
+    part('leader', 3, 'line2', 'M200 196 L200 240.5', {
+      key: 'steelLeader',
+      x: 214,
+      y: 222,
+      anchor: 'start',
+    }),
     part('treble1', 3, 'hardware', treble(200, 244), { key: 'treble', x: 176, y: 258, anchor: 'end' }),
     part('leader2', 4, 'line2', 'M203 247 C226 249 240 252 245 255', {
       key: 'secondLeader',
@@ -377,5 +398,46 @@ export const deadbaitFloatDiagram: RigDiagramSpec = {
       anchor: 'start',
     }),
     part('treble2', 4, 'hardware', treble(246, 259)),
+  ],
+};
+
+/** Snap (Einhänger, wie eine Sicherheitsnadel): Öse bei (x, y), geschlossener Bügel nach unten, Spitze rastet oben ein */
+const snap = (x: number, y: number) =>
+  `${ellipse(x, y, 4)} M${x} ${y + 4} L${x} ${y + 50} C${x} ${y + 62} ${x + 12} ${y + 62} ${x + 12} ${y + 50} ` +
+  `L${x + 12} ${y + 14} L${x + 6} ${y + 10}`;
+
+/**
+ * Spinnfischen mit Fluorocarbon-Vorfach (Wunsch Nutzer 2026-12-28): geflochtene Hauptschnur, per Albright- oder
+ * FG-Knoten mit dem Fluorocarbon verbunden, am Ende ein Snap mit Köder. Redaktionell, Gegenprüfung offen.
+ */
+export const spinLeaderDiagram: RigDiagramSpec = {
+  width: 400,
+  height: 230,
+  parts: [
+    part('braid', 0, 'line', 'M392 30 C352 30 346 100 314 100 L238 100', {
+      key: 'braidMain',
+      x: 388,
+      y: 20,
+      anchor: 'end',
+    }),
+    part(
+      'knotMarks',
+      1,
+      'line',
+      'M206 84 L212 116 M213 84 L219 116 M220 84 L226 116 M227 84 L233 116 M234 84 L240 116',
+      {
+        key: 'albrightKnot',
+        x: 223,
+        y: 66,
+      },
+    ),
+    part('leader', 1, 'line2', 'M238 100 L118 100', { key: 'fluoroLeader', x: 262, y: 140 }),
+    part('snap', 2, 'hardware', snap(112, 100), { key: 'snap', x: 138, y: 156, anchor: 'start' }),
+    part('lureRing', 3, 'hardware', 'M118 162 L118 170'),
+    part('lureBody', 3, 'bait', ellipse(118, 182, 30, 10), {
+      key: 'lureExample',
+      x: 118,
+      y: 216,
+    }),
   ],
 };

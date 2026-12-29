@@ -21,7 +21,7 @@ test('KNT-4: Mehr → Knoten: Liste, Filter, Anleitung mit Schritten und Wiederg
   await waitForApp(page);
   await page.getByRole('link', { name: /^Knoten/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Knoten' })).toBeVisible();
-  await expect(page.getByText('Animiert', { exact: true })).toHaveCount(9);
+  await expect(page.getByText('Animiert', { exact: true })).toHaveCount(10);
   await expect(page.getByText('Animation folgt', { exact: true })).toHaveCount(0);
   expect(await noOverflow(page)).toBe(true);
   expect(await axe(page)).toEqual([]);

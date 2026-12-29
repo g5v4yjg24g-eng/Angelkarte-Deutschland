@@ -1088,14 +1088,32 @@ export const de = {
           'Auf der Seite einer geflochtenen Schnur mehr Windungen legen – Geflecht ist glatter als Mono.',
         ],
       },
+      albright: {
+        name: 'Albright-Knoten',
+        short: 'Verbindet eine dünne Hauptschnur mit einem dickeren Vorfach (Fluorocarbon, Mono, Stahl).',
+        steps: [
+          'Mit dem dickeren Vorfach (orange) eine Schlaufe legen.',
+          'Die dünnere Hauptschnur (blau) durch die Schlaufe führen.',
+          'Das Ende der Hauptschnur etwa 10-mal um beide Vorfachstränge und die eigene Schnur wickeln, in Richtung des geschlossenen Endes der Schlaufe.',
+          'Das Ende der Hauptschnur zurück durch die Schlaufe stecken, auf derselben Seite, auf der die Schnur eingeführt wurde.',
+          'Anfeuchten, langsam zuziehen und beide Enden kürzen.',
+        ],
+        tips: [
+          'Die Windungen eng und gleichmäßig nebeneinander legen und beim Zuziehen auf der Schlaufe halten.',
+          'Der Knoten ist glatt und gleitet gut durch die Rutenringe. Für sehr feine Geflochtene und dicke Vorfächer ist der FG-Knoten noch schlanker und etwas fester.',
+          'Nach dem Zuziehen kräftig prüfen: Ein schlecht gelegter Albright-Knoten rutscht beim Zug.',
+        ],
+      },
       fg: {
         name: 'FG-Knoten',
         short: 'Schlanke Verbindung von geflochtener Hauptschnur und Vorfach aus Fluorocarbon oder Mono.',
         steps: [
           'Die Geflochtene straff halten und das Vorfach mit dem Ende an die Geflochtene legen.',
-          'Das Vorfach abwechselnd vor und hinter der gespannten Geflochtenen hindurchführen, sodass sich die Geflochtene kreuzweise um das Vorfach legt – etwa 20 Kreuzungen.',
+          'Die Geflochtene abwechselnd vor und hinter dem gespannten Vorfach hindurchführen – so legt sie sich kreuzweise um das Vorfach.',
+          'Etwa 20 Kreuzungen wickeln und eng zusammenschieben; die Geflochtene dabei straff halten.',
           'Mit dem Ende der Geflochtenen zwei halbe Schläge um das Vorfach legen und festziehen.',
-          'Das Vorfach dicht am Knoten abschneiden, mit der Geflochtenen noch einige halbe Schläge um die Hauptschnur legen und kürzen.',
+          'Das Vorfach dicht am Knoten abschneiden und mit der Geflochtenen einige halbe Schläge um die Hauptschnur legen.',
+          'Anfeuchten, fest zuziehen und das Ende der Geflochtenen kürzen – der Knoten bleibt schlank.',
         ],
         tips: [
           'Die Kreuzwicklungen dicht und gleichmäßig legen und die Geflochtene dabei gespannt halten.',
@@ -1427,11 +1445,16 @@ export const de = {
       slidingFloat: 'Laufpose',
       steelLeader: 'Stahlvorfach',
       treble: 'Drilling',
-      secondLeader: 'Zusatzdrilling (am Rücken)',
+      secondLeader: 'Zusatzdrilling',
       deadbait: 'Köderfisch (tot)',
       floatRubbers: 'Posengummis',
       shots: 'Bleischrote',
-      stopper: 'Stopperknoten',
+      rubberStopper: 'Gummistopper',
+      braidMain: 'Geflochtene Hauptschnur',
+      albrightKnot: 'Albright-Knoten (oder FG-Knoten)',
+      fluoroLeader: 'Fluorocarbon-Vorfach',
+      snap: 'Snap',
+      lureExample: 'Köder (z. B. Wobbler)',
     },
     items: {
       carolina: {
@@ -1461,6 +1484,34 @@ export const de = {
         tips: [
           'Langes Vorfach: Der Köder schwebt länger und langsamer. Kurzes Vorfach: mehr Kontrolle und Gefühl.',
           'Langsam über Grund schleifen und immer wieder Pausen machen – oft kommt der Biss in der Pause.',
+        ],
+      },
+      spinLeader: {
+        name: 'Spinnfischen mit Fluorocarbon-Vorfach',
+        short: 'Geflochtene Hauptschnur, Fluorocarbon-Vorfach, Snap – die Standard-Montage zum Spinnfischen.',
+        fish: 'Barsch, Zander, Forelle, Rapfen, Döbel',
+        purpose: [
+          'Die geflochtene Hauptschnur ist dünn und dehnt sich kaum, sie überträgt jeden Biss und trägt weit. Dafür ist sie gut sichtbar und scheuert schnell durch.',
+          'Das Fluorocarbon-Vorfach ist im Wasser fast unsichtbar, abriebfest und dehnt sich etwas – es schont die Geflochtene und lässt scheue Fische eher beißen.',
+          'Die Verbindung beider Schnüre ist der wichtigste Knoten dieser Montage: der Albright-Knoten (einfach zu binden) oder der FG-Knoten (schlanker und sehr fest). Der Snap am Vorfach erlaubt schnelle Köderwechsel.',
+        ],
+        material: [
+          'Geflochtene Hauptschnur',
+          'Fluorocarbon als Vorfach (etwas dicker als die Hauptschnur)',
+          'Snap (Einhänger) passender Größe',
+          'Köder, z. B. Wobbler, Gummifisch oder Spinner',
+        ],
+        steps: [
+          'Die geflochtene Hauptschnur ist auf der Rolle, ihr Ende bleibt frei.',
+          'Das Fluorocarbon-Vorfach mit einem Albright-Knoten (oder FG-Knoten) mit der Geflochtenen verbinden.',
+          'Am Ende des Fluorocarbons einen Snap anbinden, z. B. mit einem Uni-Knoten.',
+          'Den Köder in den Snap einhängen.',
+        ],
+        tips: [
+          'Das Vorfach so lang wählen, dass der Knoten beim Auswerfen nicht in die Ringe läuft – bei sehr kurzen Vorfächern bleibt er zwischen Rute und Rolle.',
+          'Die Verbindung nach dem Zuziehen unter Zug prüfen, bevor es ans Wasser geht.',
+          'Für Hecht ein Stahl- oder Titanvorfach statt Fluorocarbon nehmen – seine Zähne durchtrennen Fluorocarbon.',
+          'Kleine, stabile Snaps verwenden; zu große Snaps beeinträchtigen das Spiel leichter Köder.',
         ],
       },
       texas: {
@@ -1571,13 +1622,14 @@ export const de = {
         material: [
           'Pose mit Posengummis oder Silikonschlauch',
           'Bleischrote',
+          'kleiner Wirbel',
           'Vorfach mit Haken',
           'Köder, z. B. Maden, Mais, Wurm oder Teig',
         ],
         steps: [
           'Die Pose oben und unten mit Posengummis auf der Hauptschnur befestigen.',
           'Bleischrote unter der Pose anklemmen, bis nur noch die Spitze aus dem Wasser ragt; ein kleines Signalblei kommt näher an den Haken.',
-          'Das Vorfach mit dem Haken einschlaufen (Schlaufe in Schlaufe).',
+          'Einen kleinen Wirbel an die Hauptschnur knoten und das Vorfach mit dem Haken am Wirbel befestigen.',
           'Den Köder anbringen und die Tiefe einstellen: Der Köder soll knapp über dem Grund oder auf dem Grund liegen.',
         ],
         tips: [
@@ -1590,13 +1642,12 @@ export const de = {
         short: 'Pose gleitet auf der Schnur – für Tiefen über die Rutenlänge hinaus.',
         fish: 'Hecht, Zander, Barsch, Karpfen, Schleie, Brassen',
         purpose: [
-          'Die Pose läuft frei auf der Schnur. Beim Auswerfen liegt sie unten am Blei, im Wasser rutscht die Schnur durch, bis der Stopper an der Perle anliegt. So lässt sich auch über großer Tiefe bequem werfen.',
+          'Die Pose läuft frei auf der Schnur. Beim Auswerfen liegt sie unten am Blei, im Wasser rutscht die Schnur durch, bis die Pose am Stopper anliegt. So lässt sich auch über großer Tiefe bequem werfen.',
           'Die Angeltiefe bestimmt allein der Stopper – er ist klein genug, um durch die Rutenringe zu gleiten.',
           'Für tiefe Seen, Talsperren und Häfen: für Friedfische und, mit totem Köderfisch, auch für Raubfische.',
         ],
         material: [
-          'Stopperknoten oder Gummistopper',
-          'Perle',
+          'Gummistopper',
           'Laufpose',
           'Laufblei, z. B. Olive',
           'Perle und Wirbel',
@@ -1604,20 +1655,21 @@ export const de = {
           'Köder, z. B. Wurm oder toter Köderfisch',
         ],
         steps: [
-          'Einen Stopperknoten auf die Hauptschnur binden – er legt später die Angeltiefe fest.',
-          'Eine kleine Perle und dann die Laufpose auffädeln. Die Perle verhindert, dass der Stopper durch die Öse der Pose rutscht.',
-          'Das Laufblei und eine Perle auffädeln und die Schnur an einen Wirbel knoten.',
+          'Einen Gummistopper auf die Hauptschnur schieben – er legt später die Angeltiefe fest.',
+          'Die Laufpose auffädeln.',
+          'Das Laufblei und eine Perle auffädeln und die Schnur an einen Wirbel knoten. Die Perle schützt den Knoten vor dem Blei.',
           'Das Vorfach mit dem Haken an den Wirbel knoten.',
           'Den Köder anbringen und den Stopper verschieben, bis die Tiefe stimmt.',
         ],
         tips: [
           'Das Blei so wählen, dass es die Pose bis zur Spitze austariert.',
-          'Die Enden des Stopperknotens etwa 1 cm lang lassen – dann gleitet er gut durch die Rutenringe.',
+          'Den Gummistopper nur so fest schieben, dass er sich verschieben lässt – dann gleitet er gut durch die Rutenringe.',
         ],
       },
       deadbaitFloat: {
         name: 'Deadbait-Posenmontage',
-        short: 'Toter Köderfisch unter der Laufpose – die Pose zeigt den Biss an, ein Stahlvorfach schützt vor Hechtzähnen.',
+        short:
+          'Toter Köderfisch unter der Laufpose – die Pose zeigt den Biss an, ein Stahlvorfach schützt vor Hechtzähnen.',
         fish: 'Hecht, Zander',
         purpose: [
           'Ein toter Köderfisch (Deadbait) hängt an der Laufpose in der gewünschten Tiefe, ruhig und ohne Zug. Die Pose zeigt jeden Biss sofort an, auch wenn der Fisch den Köder nur vorsichtig aufnimmt.',
@@ -1627,17 +1679,18 @@ export const de = {
         ],
         material: [
           'Laufpose, passend zum Gewicht des Köderfischs',
-          'Stopper und Perle',
+          'Gummistopper',
           'Laufblei, z. B. Olive, zum Austarieren der Pose',
+          'Perle',
           'Wirbel',
           'Stahl- oder Titanvorfach, etwa 40–50 cm',
           'zwei Drillingshaken passend zur Größe des Köderfischs',
           'Köderfisch, frisch oder aufgetaut',
         ],
         steps: [
-          'Einen Stopper auf die Hauptschnur schieben – er legt die Angeltiefe fest.',
-          'Eine Perle und dann die Laufpose auffädeln. Die Perle schützt den Stopper vor der Öse der Pose.',
-          'Das Laufblei und eine Perle auffädeln und die Schnur an einen Wirbel knoten.',
+          'Einen Gummistopper auf die Hauptschnur schieben – er legt die Angeltiefe fest.',
+          'Die Laufpose auffädeln.',
+          'Das Laufblei und eine Perle auffädeln und die Schnur an einen Wirbel knoten. Die Perle schützt den Knoten vor dem Blei.',
           'Das Stahlvorfach an den Wirbel hängen und den ersten Drilling am Ende befestigen.',
           'Den zweiten Drilling am Vorfach in Richtung Schwanz anbringen. Der Abstand richtet sich nach der Länge des Köderfischs.',
           'Den Köderfisch anködern: den ersten Drilling hinten am Kopf oder am Rücken einsetzen, den zweiten weiter hinten am Rücken. Dann den Stopper verschieben, bis die Tiefe stimmt.',
@@ -1661,15 +1714,16 @@ export const de = {
         ],
         material: [
           'Festblei mit Safety-Clip oder Inline-Blei',
+          'Wirbel',
           'Vorfachmaterial, z. B. weiches Geflecht',
           'Karpfenhaken',
           'Boilienadel und Boiliestopper',
           'Boilie oder anderer harter Köder',
         ],
         steps: [
-          'Das Festblei auf die Hauptschnur bringen, z. B. an einem Safety-Clip oder als Inline-Blei.',
+          'Das Festblei auf die Hauptschnur bringen, z. B. an einem Safety-Clip oder als Inline-Blei, und die Schnur an einen Wirbel knoten.',
           'Am Vorfachende eine kleine Schlaufe knoten und das Vorfach durchs Öhr führen. Das Stück, das am Hakenbogen heraushängt, ist das Haar.',
-          'Das Vorfach 7- bis 10-mal vom Öhr Richtung Bogen um den Schenkel wickeln, sodass das Haar innen am Bogen herausläuft, und zurück durchs Öhr führen (knotenloser Knoten). Das andere Ende kommt ans Blei.',
+          'Das Vorfach 7- bis 10-mal vom Öhr Richtung Bogen um den Schenkel wickeln, sodass das Haar innen am Bogen herausläuft, und zurück durchs Öhr führen (knotenloser Knoten). Das andere Ende kommt an den Wirbel.',
           'Den Boilie mit der Nadel auf das Haar ziehen und mit dem Stopper sichern.',
         ],
         tips: [
@@ -2634,7 +2688,8 @@ export const de = {
     reminderTitle: (t: { title?: string | undefined; water?: string | undefined }) =>
       t.title ?? (t.water ? `Angeln: ${t.water}` : 'Angeltermin'),
     reminderSoon: (from: string) => `Es geht gleich los: ${from} Uhr.`,
-    reminderHours: (from: string, h: number) => `In ${h} ${h === 1 ? 'Stunde' : 'Stunden'} geht es los: ${from} Uhr.`,
+    reminderHours: (from: string, h: number) =>
+      `In ${h} ${h === 1 ? 'Stunde' : 'Stunden'} geht es los: ${from} Uhr.`,
     reminderDay: (from: string) => `Morgen um ${from} Uhr steht ein Angeltermin an.`,
     reminderEvening: 'Morgen steht ein Angeltermin an.',
     reminderMorning: 'Heute steht ein Angeltermin an.',
