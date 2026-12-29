@@ -465,3 +465,32 @@ export const ChevronDownIcon = (p: IconProps) => (
     <path d="m6 9 6 6 6-6" />
   </Icon>
 );
+export const CropIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7 3v12a2 2 0 0 0 2 2h12M3 7h12a2 2 0 0 1 2 2v12" />
+  </Icon>
+);
+export const RotateIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4" />
+  </Icon>
+);
+export const FilterIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="9" cy="10" r="5" />
+    <circle cx="15" cy="10" r="5" />
+    <circle cx="12" cy="15" r="5" />
+  </Icon>
+);
+export const FlipIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3v18M8 7 3 17h5ZM16 7l5 10h-5Z" />
+  </Icon>
+);
+export const TagPersonIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 4h16v16H4z" />
+    <circle cx="12" cy="10" r="3" />
+    <path d="M6.500 19c.7-2.600 2.700-4 5.500-4s4.800 1.400 5.500 4" />
+  </Icon>
+);

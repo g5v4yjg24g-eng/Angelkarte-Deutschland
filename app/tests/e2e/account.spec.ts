@@ -2214,7 +2214,7 @@ test('PST-3: Beitrag sichern – angemeldet geht er mit Foto und Vorschaubild au
 
   await page.goto('/profil/neu');
   await waitForApp(page);
-  await expect(page.getByRole('radio', { name: 'Nur ich' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Sichtbar für/ })).toBeVisible();
   await page.getByLabel('Fotos wählen').setInputFiles(await jpeg(page));
   await page.getByLabel('Text').fill('Hecht vom Steg');
   await page.getByRole('button', { name: 'Posten' }).click();
@@ -2274,8 +2274,9 @@ test('PST-5: vor der Anmeldung gepostete Beiträge werden nach der Anmeldung aut
   await waitForApp(page);
   await page.getByLabel('Fotos wählen').setInputFiles(await jpeg(page));
   await page.getByLabel('Text').fill('Barsch am Morgen');
-  await page.getByRole('radio', { name: 'Alle' }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await page.getByRole('radio', { name: 'Alle' }).check({ force: true });
+  await page.getByRole('button', { name: /^Sichtbar für/ }).click();
+  await page.getByRole('dialog', { name: 'Sichtbar für' }).getByRole('radio', { name: 'Alle' }).check({ force: true });
+  await page.getByRole('dialog', { name: 'Sichtbar für' }).getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Posten' }).click();
   await expect(page.getByRole('list', { name: 'Beiträge' }).getByRole('link')).toHaveCount(1);
   expect(server.posts.size).toBe(0);
@@ -3857,9 +3858,11 @@ test('FEED-5: Fischart und Länge – gehen mit dem Beitrag auf den Server und s
   await page.goto('/profil/neu');
   await waitForApp(page);
   await page.getByLabel('Fotos wählen').setInputFiles(await jpegFile(page));
-  const info = page.getByRole('group', { name: 'Angaben zum Fang (freiwillig)' });
+  await page.getByRole('button', { name: /^Fischart & Länge/ }).click();
+  const info = page.getByRole('dialog', { name: 'Fischart & Länge' });
   await info.getByLabel('Fischart').selectOption({ label: 'Hecht' });
   await info.getByLabel('Länge in cm').fill('92');
+  await info.getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Posten' }).click();
   await expect.poll(() => [...calls.posts.values()].length).toBe(1);
   const sent = [...calls.posts.values()][0] as unknown as { species_id: string; length_cm: number };
@@ -4191,11 +4194,11 @@ test('GRP-3: Highlights – sichtbar in der Session und im Feed, eigener Fang al
   await waitForApp(page);
   await page.getByLabel('Fotos wählen').setInputFiles(await jpeg(page));
   const pick = page.getByRole('checkbox', { name: /Als Highlight der gemeinsamen Session teilen/ });
-  await expect(page.getByRole('radio', { name: 'Alle' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Sichtbar für/ })).toBeVisible();
   await pick.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await pick.check();
   // Sichtbarkeit wählt man bei Highlights nicht
-  await expect(page.getByRole('radio', { name: 'Alle' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Sichtbar für/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Posten' }).click();
   await expect
     .poll(() => [...calls.posts.values()].map((p) => (p as { group_session_id?: string }).group_session_id))

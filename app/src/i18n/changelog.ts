@@ -4,6 +4,15 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-20',
+    title: 'Neuer Beitrag, Fotos bearbeiten',
+    items: [
+      'Neue Ansicht: Foto und Text stehen nebeneinander, Fang, Fischart & Länge und Sichtbarkeit sind kurze Zeilen.',
+      'Foto antippen: Zuschneiden (4:5, 1:1, 16:9, Original), Ausschnitt verschieben, zoomen und zentrieren, Drehen und gerade ausrichten, Helligkeit, Kontrast, Sättigung und Wärme, dazu fünf Filter.',
+      'Dein Originalfoto im Fangbuch bleibt unverändert, bearbeitet wird nur die Kopie im Beitrag.',
+    ],
+  },
+  {
     id: '2026-12-31-19',
     title: 'Profil kompakter',
     items: [

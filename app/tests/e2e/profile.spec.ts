@@ -152,21 +152,29 @@ test('PRF-5: Beitrag aus einem Fang – Fangfoto wird übernommen, Beitrag verwe
   await page.getByRole('link', { name: /Hecht/ }).first().click();
   await page.getByRole('button', { name: 'Im Profil posten' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Neuer Beitrag' })).toBeVisible();
-  await expect(page.getByLabel('Mit Fang verknüpfen')).toHaveValue(/.+/);
-  await expect(page.getByRole('button', { name: 'Fangfoto 1 übernehmen' })).toHaveAttribute(
+  // Angaben stehen als Zeilen; jede öffnet ein Blatt
+  await page.getByRole('button', { name: /^Mit Fang verknüpfen/ }).click();
+  const catchSheet = page.getByRole('dialog', { name: 'Mit Fang verknüpfen' });
+  await expect(catchSheet.getByLabel('Mit Fang verknüpfen')).toHaveValue(/.+/);
+  await expect(catchSheet.getByRole('button', { name: 'Fangfoto 1 übernehmen' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
+  await catchSheet.getByRole('button', { name: 'Fertig' }).click();
   // Fischart und Länge sind aus dem Fang vorausgefüllt (freiwillig, änderbar)
-  const info = page.getByRole('group', { name: 'Angaben zum Fang (freiwillig)' });
+  await page.getByRole('button', { name: /^Fischart & Länge/ }).click();
+  const info = page.getByRole('dialog', { name: 'Fischart & Länge' });
   await expect(info.getByLabel('Fischart')).toHaveValue('pike');
   await expect(info.getByLabel('Länge in cm')).toHaveValue('68');
   await info.getByLabel('Länge in cm').fill('300');
+  await info.getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Posten' }).click();
+  // bei falscher Länge öffnet sich das Blatt mit der Meldung wieder
   await expect(
     page.getByText('Bitte eine Länge zwischen 1 und 250 cm eingeben – oder das Feld leer lassen.'),
   ).toBeVisible();
   await info.getByLabel('Länge in cm').fill('68,5');
+  await info.getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Posten' }).click();
 
   await page.getByRole('list', { name: 'Beiträge' }).getByRole('link').first().click();
@@ -192,9 +200,10 @@ test('PRF-6: Gefällt mir per Daumen und Doppeltipp, Kommentare im Fenster von u
   await waitForApp(page);
   await page.getByLabel('Fotos wählen').setInputFiles(await jpeg(page, '#2d9cdb'));
   await expect(page.getByRole('img', { name: 'Foto 1' })).toBeVisible();
-  // das Formular ist länger geworden (Fischart/Länge): erst in die Mitte scrollen, sonst liegt die Leiste darüber
-  await page.getByRole('radio', { name: 'Alle' }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await page.getByRole('radio', { name: 'Alle' }).check({ force: true });
+  await page.getByRole('button', { name: /^Sichtbar für/ }).click();
+  const visSheet = page.getByRole('dialog', { name: 'Sichtbar für' });
+  await visSheet.getByRole('radio', { name: 'Alle' }).check({ force: true });
+  await visSheet.getByRole('button', { name: 'Fertig' }).click();
   await page.getByRole('button', { name: 'Posten' }).click();
   await page.getByRole('list', { name: 'Beiträge' }).getByRole('link').first().click();
   await openPostMenu(page);
@@ -666,9 +675,11 @@ test('PRF-14: Beitrag antippen – darunter folgen die älteren Beiträge; Fisch
     await expect(page.getByRole('img', { name: 'Foto 1' })).toBeVisible();
     await page.getByLabel('Text').fill(text);
     if (species) {
-      const info = page.getByRole('group', { name: 'Angaben zum Fang (freiwillig)' });
+      await page.getByRole('button', { name: /^Fischart & Länge/ }).click();
+      const info = page.getByRole('dialog', { name: 'Fischart & Länge' });
       await info.getByLabel('Fischart').selectOption({ label: species });
       await info.getByLabel('Länge in cm').fill('71');
+      await info.getByRole('button', { name: 'Fertig' }).click();
     }
     await page.getByRole('button', { name: 'Posten' }).click();
     await expect(page).toHaveURL(/\/profil$/);
