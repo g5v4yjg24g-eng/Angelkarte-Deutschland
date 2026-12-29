@@ -26,6 +26,11 @@
   font-size: var(--text-md);
 }
 .link {
+  display: inline-flex;
+  align-items: center;
+  /* Touch-Ziel ≥ 44 px, ohne die Kachel höher zu machen (die ganze Kachel ist ohnehin der Link) */
+  min-height: 44px;
+  margin-block: -12px;
   color: inherit;
   text-decoration: none;
 }

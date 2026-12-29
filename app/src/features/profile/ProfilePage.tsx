@@ -17,6 +17,7 @@ import { FounderBadge } from '../badges/FounderBadge';
 import { useMyBadges } from '../badges/badgeStore';
 import { useFollowCounts } from '../friends/useFollowCounts';
 import { Avatar } from './Avatar';
+import { ProfileTabs, TaggedGrid } from './TaggedTab';
 import { NewPostChooser } from './NewPostChooser';
 import { usePhotos, usePosts, useProfile } from './usePhoto';
 import { ProfileGlance } from './ProfileGlance';
@@ -150,7 +151,10 @@ async function shareMyProfile(
   }
 }
 
-export function ProfilePage() {
+/** Eigenes Profil, Reiter „Markiert“ (Ziel der Mitteilung) */
+export const ProfileTaggedPage = () => <ProfilePage tab="tagged" />;
+
+export function ProfilePage({ tab = 'posts' }: { tab?: 'posts' | 'tagged' } = {}) {
   const profile = useProfile();
   const posts = usePosts();
   const founder = useMyBadges().includes('founder');
@@ -164,6 +168,7 @@ export function ProfilePage() {
   const [restored, setRestored] = useState(false);
   /** Auswahl „Bild hochladen / Foto aufnehmen“ nach dem Plus-Knopf */
   const [chooser, setChooser] = useState(false);
+  const myId = storedUserId() ?? undefined;
 
   const newPost = <IconButton label={t.newPost} icon={<PlusIcon />} onClick={() => setChooser(true)} />;
 
@@ -238,6 +243,11 @@ export function ProfilePage() {
 
       <SyncStatusNotice />
       <ProfileGlance />
+      {myId && <ProfileTabs active={tab} postsTo="/profil" taggedTo="/profil/markiert" />}
+      {myId && tab === 'tagged' ? (
+        <TaggedGrid key={myId} userId={myId} own />
+      ) : (
+        <>
       <Highlights posts={highlightedPosts(profile?.highlightPostIds, posts)} all={posts} />
 
       {posts.length === 0 ? (
@@ -254,6 +264,8 @@ export function ProfilePage() {
             <Tile key={p.id} post={p} n={i + 1} />
           ))}
         </ul>
+      )}
+        </>
       )}
 
       {notice && <Toast onDismiss={() => setNotice(undefined)}>{notice}</Toast>}

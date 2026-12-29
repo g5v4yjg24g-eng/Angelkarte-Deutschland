@@ -43,6 +43,7 @@ import { parseCurrentRules, parseRulesHistory } from '../domain/communityRules';
 import { parseAppealInfo, parseModAppeals } from '../domain/appeals';
 import { cleanAreas, parseModFeedback, parseOwnFeedback } from '../domain/feedback';
 import { parseRemoteDex } from '../domain/fischdex';
+import { parseTagRows, tagsToRpc } from '../domain/postTags';
 import {
   parseBlockedNames,
   parseModLogItems,
@@ -470,6 +471,30 @@ export function supabaseAccount(
         })
         .eq('id', postId);
       if (error) fail(error);
+    },
+    async setPostTags(postId, tags) {
+      const { error } = await (await get()).rpc('set_post_tags', { post: postId, tags: tagsToRpc(tags) });
+      if (error) fail(error);
+    },
+    async removePostTag(postId, userId) {
+      const { error } = await (await get()).rpc('remove_post_tag', { post: postId, who: userId });
+      if (error) fail(error);
+    },
+    async postTags(postIds) {
+      if (!postIds.length) return new Map();
+      const { data, error } = await (await get()).rpc('post_tags_for', { posts: postIds.slice(0, 60) });
+      if (error) fail(error);
+      return parseTagRows(data as unknown[] | null);
+    },
+    async taggedPosts(userId, before) {
+      const c = await get();
+      const { data, error } = await c.rpc('tagged_posts', {
+        subject: userId,
+        before: before ?? null,
+        max_rows: FEED_PAGE,
+      });
+      if (error) fail(error);
+      return withPhotoUrls(c, parseFeedRows(data as unknown[] | null));
     },
     async deleteSharedPost(postId) {
       const c = await get();

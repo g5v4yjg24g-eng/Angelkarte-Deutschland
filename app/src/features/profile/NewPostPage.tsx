@@ -2,7 +2,7 @@
 // gewählt, lassen sich seine Fotos übernehmen (als Kopie). Aufruf aus einem Fang: /profil/neu?fang=<id>.
 // Aus einer Session (Paket 12): /profil/neu?session=<id> – fügt ein Bild der Zusammenfassung (ohne Ort) ein.
 import { usePromptBlock } from '../trips/promptBlock';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { de } from '../../i18n/de';
@@ -10,9 +10,10 @@ import { Page } from '../../design/components/Page';
 import { Button } from '../../design/components/Button';
 import { Notice } from '../../design/components/Notice';
 import { SelectField, TextArea } from '../../design/components/Field';
+import { Sheet } from '../../design/components/Sheet';
 import { SegmentedControl } from '../../design/components/SegmentedControl';
 import type { Post } from '../../domain/schemas';
-import { CloseIcon } from '../../design/icons';
+import { CameraIcon, ChevronRightIcon, CloseIcon, CropIcon, ImagesIcon, PlusIcon } from '../../design/icons';
 import { CameraView } from '../camera/CameraView';
 import { takeStagedPhotos } from './stagedPhotos';
 import { getDb } from '../../data/db';
@@ -28,15 +29,34 @@ import {
   POST_CAPTION_MAX,
 } from '../../domain/profile';
 import { CatchInfoFields } from './CatchInfoFields';
+import { TagPeopleSheet, type DraftTag } from './TagPeopleSheet';
 import { processPhoto, type ProcessedPhoto } from '../../lib/processPhoto';
-import { PhotoThumb } from '../catches/CatchPhotos';
+import { PhotoEditor } from '../photoedit/PhotoEditor';
+import { useObjectUrl } from '../../lib/useObjectUrl';
+import type { EditState } from '../../domain/photoEdit';
+import { speciesById } from '../../domain/species';
 import { catchSummary } from './catchSummary';
 import { usePhotos } from './usePhoto';
 import { createSessionSummary } from '../sessions/share/sessionSummary';
-import photoStyles from '../catches/CatchPhotos.module.css';
+import np from './NewPost.module.css';
 import styles from './Profile.module.css';
 
 const t = de.profile;
+
+/** Ein neues Foto im Beitrag; `original` + `edit` merken die Bearbeitung, damit sie sich wieder ändern lässt */
+interface Pending {
+  key: string;
+  photo: ProcessedPhoto;
+  original?: Blob;
+  edit?: EditState;
+}
+
+type SheetKind = 'catch' | 'info' | 'visibility' | 'tags';
+
+function Thumb({ blob, alt }: { blob: Blob | undefined; alt: string }) {
+  const url = useObjectUrl(blob);
+  return url ? <img src={url} alt={alt} className={np.img} draggable={false} /> : <span className={np.img} />;
+}
 
 export function NewPostPage() {
   // beim Beitrag-Erstellen kein Fenster „Session startet“ dazwischen (Wunsch Nutzer 2026-11-11)
@@ -44,7 +64,7 @@ export function NewPostPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [catchId, setCatchId] = useState(params.get('fang') ?? '');
-  const [pending, setPending] = useState<{ key: string; photo: ProcessedPhoto }[]>([]);
+  const [pending, setPending] = useState<Pending[]>([]);
   /** abgewählte Fangfotos (Standard: alle übernehmen) */
   const [skipped, setSkipped] = useState<string[]>([]);
   const [caption, setCaption] = useState('');
@@ -53,11 +73,17 @@ export function NewPostPage() {
   const [error, setError] = useState<string>();
   /** eigene Kameraansicht offen */
   const [camera, setCamera] = useState(false);
+  /** geöffnetes Auswahlblatt (Fang, Fischart & Länge, Sichtbarkeit) */
+  const [sheet, setSheet] = useState<SheetKind>();
+  /** Foto in der Bearbeitung (Schlüssel eines neuen Fotos) */
+  const [editing, setEditing] = useState<string>();
   // Fischart/Länge: folgen dem gewählten Fang, bis sie selbst geändert werden
   const [info, setInfo] = useState<{ species: string; length: string }>();
   const [lengthError, setLengthError] = useState<string>();
   /** Highlight einer gemeinsamen Session (Paket 8b) – nur bewusst, Standard aus */
   const [asHighlight, setAsHighlight] = useState(false);
+  /** markierte Personen (je Foto über dessen Schlüssel; Nummer im Beitrag ergibt sich beim Speichern) */
+  const [tags, setTags] = useState<DraftTag[]>([]);
 
   // Session-Zusammenfassung (Paket 12): einmal erstellen und als erstes Bild einfügen
   const summaryOf = params.get('session') ?? '';
@@ -139,7 +165,10 @@ export function NewPostPage() {
     e.preventDefault();
     if (!canPublish(count)) return setError(count ? t.photoLimit(MAX_PHOTOS_PER_POST) : t.needPhoto);
     const lengthCm = parsePostLength(length);
-    if (lengthCm === 'invalid') return setLengthError(t.catchInfo.lengthInvalid);
+    if (lengthCm === 'invalid') {
+      setLengthError(t.catchInfo.lengthInvalid);
+      return setSheet('info');
+    }
     setLengthError(undefined);
     setBusy(true);
     try {
@@ -154,6 +183,7 @@ export function NewPostPage() {
         ...(storedUserId() ? { share: 'pending' as const, accountId: storedUserId() } : {}),
         photos: pending.map((p) => p.photo),
         catchPhotoIds: takenFromCatch.map((p) => p.id),
+        tags: postTags,
       });
       void navigate('/profil');
     } catch {
@@ -163,9 +193,55 @@ export function NewPostPage() {
   };
 
   const full = busy || count >= MAX_PHOTOS_PER_POST;
-  const galleryInput = (
-    <label className={photoStyles.fileLabel} aria-disabled={full || undefined}>
-      {t.choosePhotos}
+
+  // Alle Fangfotos als eigene (neue) Fotos übernehmen, damit sich Reihenfolge und Bearbeitung nicht trennen
+  const materialize = (): Pending[] => {
+    const fromCatch: Pending[] = takenFromCatch.map((p) => ({
+      key: `catch-${p.id}`,
+      photo: {
+        blob: p.blob,
+        thumb: p.thumb ?? p.blob,
+        mime: 'image/jpeg',
+        width: p.width ?? 1,
+        height: p.height ?? 1,
+      },
+    }));
+    const all = [...fromCatch, ...pending];
+    setPending(all);
+    setSkipped((s) => [...s, ...takenFromCatch.map((p) => p.id)]);
+    return all;
+  };
+  const startEdit = (key: string) => {
+    if (!pending.some((p) => p.key === key)) materialize();
+    setEditing(key);
+  };
+  const items: { key: string; thumb: Blob | undefined; remove: () => void }[] = [
+    ...takenFromCatch.map((p) => ({
+      key: `catch-${p.id}`,
+      thumb: p.thumb ?? p.blob,
+      remove: () => setSkipped((s) => [...s, p.id]),
+    })),
+    ...pending.map((p) => ({
+      key: p.key,
+      thumb: p.photo.thumb,
+      remove: () => setPending((all) => all.filter((x) => x.key !== p.key)),
+    })),
+  ];
+  // Markierungen mit der Nummer des Fotos im Beitrag; nicht bei „Nur ich“, nicht für entfernte Fotos
+  const tagPhotos = items.map((it) => ({ key: it.key, blob: it.thumb }));
+  const taggingAllowed = highlight || visibility !== 'private';
+  const postTags = taggingAllowed
+    ? tags.flatMap(({ photoKey, ...rest }) => {
+        const photoIndex = items.findIndex((it) => it.key === photoKey);
+        return photoIndex < 0 ? [] : [{ ...rest, photoIndex }];
+      })
+    : [];
+  const first = items[0];
+  const editingItem = pending.find((p) => p.key === editing);
+
+  const fileInput = (children: ReactNode, className: string | undefined) => (
+    <label className={className} aria-disabled={full || undefined}>
+      {children}
       <input
         type="file"
         accept="image/*"
@@ -179,21 +255,39 @@ export function NewPostPage() {
       />
     </label>
   );
-  const cameraButton = (
-    <button
-      type="button"
-      className={photoStyles.fileLabel}
-      aria-disabled={full || undefined}
-      disabled={full}
-      onClick={() => setCamera(true)}
-    >
-      {t.takePhoto}
+
+  const catchValue = chosen ? catchSummary(chosen) : t.noCatch;
+  const speciesName = species ? speciesById(species)?.de : undefined;
+  const parsedLength = parsePostLength(length);
+  const infoValue = [speciesName, typeof parsedLength === 'number' ? `${lengthText(parsedLength)} cm` : undefined]
+    .filter(Boolean)
+    .join(' · ');
+  const row = (kind: SheetKind, label: string, value: string) => (
+    <button key={kind} type="button" className={np.row} onClick={() => setSheet(kind)}>
+      <span>{label}</span>
+      <span className={np.value}>
+        <span className={np.valueText}>{value}</span>
+        <ChevronRightIcon size={18} />
+      </span>
     </button>
   );
 
   return (
-    <Page title={t.newPost} back="/profil">
-      <form className={`${styles.form} ${styles.postForm}`} onSubmit={(e) => void submit(e)} noValidate>
+    <Page
+      title={t.newPost}
+      back="/profil"
+      action={
+        <button type="submit" form="new-post-form" className={np.submit} disabled={busy || summary === 'loading'}>
+          {t.publish}
+        </button>
+      }
+    >
+      <form
+        id="new-post-form"
+        className={`${styles.form} ${styles.postForm} ${np.form}`}
+        onSubmit={(e) => void submit(e)}
+        noValidate
+      >
         {summaryOf && (
           <Notice tone={summary === 'error' ? 'error' : 'info'}>
             {summary === 'loading'
@@ -203,101 +297,181 @@ export function NewPostPage() {
                 : de.sessionShare.notice}
           </Notice>
         )}
-        <SelectField
-          label={t.linkCatch}
-          value={catchId}
-          options={options}
-          onChange={(e) => {
-            setCatchId(e.target.value);
-            setSkipped([]);
-            setInfo(undefined);
-          }}
-        />
-        {!!catchPhotos?.length && (
-          <fieldset className={photoStyles.picker}>
-            <legend>{t.catchPhotos}</legend>
-            <ul className={photoStyles.strip}>
-              {catchPhotos.map((p, i) => {
-                const on = !skipped.includes(p.id);
-                return (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      className={[photoStyles.thumb, styles.pickable].join(' ')}
-                      aria-pressed={on}
-                      aria-label={t.catchPhotoToggle(i + 1)}
-                      onClick={() => setSkipped((s) => (on ? [...s, p.id] : s.filter((x) => x !== p.id)))}
-                    >
-                      <PhotoThumb blob={p.thumb ?? p.blob} alt="" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </fieldset>
-        )}
-        <fieldset className={photoStyles.picker}>
-          <legend>{t.postPhotos}</legend>
-          {pending.length > 0 && (
-            <ul className={photoStyles.strip}>
-              {pending.map((p, i) => (
-                <li key={p.key} className={photoStyles.thumb}>
-                  <PhotoThumb blob={p.photo.thumb} alt={t.photoAlt(i + 1)} />
-                  <button
-                    type="button"
-                    className={photoStyles.remove}
-                    aria-label={t.removePhoto(i + 1)}
-                    onClick={() => setPending((all) => all.filter((x) => x.key !== p.key))}
-                  >
-                    <CloseIcon size={18} />
-                  </button>
-                </li>
-              ))}
-            </ul>
+        <div className={np.composer}>
+          {first ? (
+            <button
+              type="button"
+              className={np.cover}
+              onClick={() => startEdit(first.key)}
+              aria-label={t.editPhoto(1)}
+            >
+              <Thumb blob={first.thumb} alt="" />
+              <span className={np.editBadge} aria-hidden="true">
+                <CropIcon size={16} />
+              </span>
+            </button>
+          ) : (
+            fileInput(
+              <>
+                <PlusIcon size={26} />
+                <span className="visually-hidden">{t.choosePhotos}</span>
+              </>,
+              `${np.cover} ${np.coverEmpty}`,
+            )
           )}
-          <div className={photoStyles.buttons}>
-            {cameraButton}
-            {galleryInput}
-          </div>
-          {busy && <p className="muted">{t.processing}</p>}
-        </fieldset>
-        <TextArea
-          label={t.caption}
-          value={caption}
-          rows={4}
-          maxLength={POST_CAPTION_MAX}
-          onChange={(e) => setCaption(e.target.value)}
-        />
-        <CatchInfoFields
-          speciesId={species}
-          length={length}
-          lengthError={lengthError}
-          onSpecies={(v) => setInfo({ species: v, length })}
-          onLength={(v) => setInfo({ species, length: v })}
-        />
+          <TextArea
+            label={t.caption}
+            hideLabel
+            placeholder={t.captionPlaceholder}
+            value={caption}
+            rows={4}
+            maxLength={POST_CAPTION_MAX}
+            onChange={(e) => setCaption(e.target.value)}
+          />
+        </div>
+        <ul className={np.strip} aria-label={t.postPhotos}>
+          {items.map((it, i) => (
+            <li key={it.key} className={np.stripItem}>
+              <button type="button" className={np.stripBtn} onClick={() => startEdit(it.key)} aria-label={t.editPhoto(i + 1)}>
+                <Thumb blob={it.thumb} alt={t.photoAlt(i + 1)} />
+              </button>
+              <button type="button" className={np.remove} aria-label={t.removePhoto(i + 1)} onClick={it.remove}>
+                <CloseIcon size={14} />
+              </button>
+            </li>
+          ))}
+          {first && (
+            <li>
+              {fileInput(
+                <>
+                  <ImagesIcon size={22} />
+                  <span className="visually-hidden">{t.choosePhotos}</span>
+                </>,
+                np.add,
+              )}
+            </li>
+          )}
+          <li>
+            <button
+              type="button"
+              className={np.add}
+              disabled={full}
+              aria-disabled={full || undefined}
+              onClick={() => setCamera(true)}
+            >
+              <CameraIcon size={22} />
+              <span className="visually-hidden">{t.takePhoto}</span>
+            </button>
+          </li>
+        </ul>
+        {busy && <p className="muted">{t.processing}</p>}
+        <div className={np.rows}>
+          {row('catch', t.linkCatch, catchValue)}
+          {row('info', t.catchInfo.rowLabel, infoValue || t.catchInfo.none)}
+          {!highlight && row('visibility', t.visibilityLabel, t.visibility[visibility])}
+          {storedUserId() && taggingAllowed && !!first && row(
+            'tags',
+            de.profile.tags.row,
+            postTags.length ? de.profile.tags.rowCount(postTags.length) : de.profile.tags.rowNone,
+          )}
+        </div>
         {groupId && storedUserId() && (
           <label className={styles.highlightPick}>
             <input type="checkbox" checked={asHighlight} onChange={(e) => setAsHighlight(e.target.checked)} />
             <span>{t.asHighlight}</span>
           </label>
         )}
-        {!highlight && <VisibilityField value={visibility} onChange={setVisibility} />}
         {error && <Notice tone="error">{error}</Notice>}
-        <div className={styles.formActions}>
-          <Button type="submit" disabled={busy || summary === 'loading'}>
-            {t.publish}
-          </Button>
-          <Button variant="secondary" onClick={() => void navigate('/profil')}>
-            {t.cancel}
-          </Button>
-        </div>
       </form>
+
+      <Sheet open={sheet === 'catch'} title={t.linkCatch} onClose={() => setSheet(undefined)}>
+        <div className={np.sheetBody}>
+          <SelectField
+            label={t.linkCatch}
+            value={catchId}
+            options={options}
+            onChange={(e) => {
+              setCatchId(e.target.value);
+              setSkipped([]);
+              setInfo(undefined);
+            }}
+          />
+          {!!catchPhotos?.length && (
+            <fieldset className={np.catchPhotos}>
+              <legend>{t.catchPhotos}</legend>
+              <ul className={np.strip}>
+                {catchPhotos.map((p, i) => {
+                  const on = !skipped.includes(p.id);
+                  return (
+                    <li key={p.id}>
+                      <button
+                        type="button"
+                        className={`${np.stripBtn} ${np.pickable}`}
+                        aria-pressed={on}
+                        aria-label={t.catchPhotoToggle(i + 1)}
+                        onClick={() => setSkipped((s) => (on ? [...s, p.id] : s.filter((x) => x !== p.id)))}
+                      >
+                        <Thumb blob={p.thumb ?? p.blob} alt="" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </fieldset>
+          )}
+          <Button onClick={() => setSheet(undefined)}>{t.catchInfo.ok}</Button>
+        </div>
+      </Sheet>
+      <Sheet open={sheet === 'info'} title={t.catchInfo.rowLabel} onClose={() => setSheet(undefined)}>
+        <div className={np.sheetBody}>
+          <CatchInfoFields
+            speciesId={species}
+            length={length}
+            lengthError={lengthError}
+            onSpecies={(v) => setInfo({ species: v, length })}
+            onLength={(v) => setInfo({ species, length: v })}
+          />
+          <Button onClick={() => setSheet(undefined)}>{t.catchInfo.ok}</Button>
+        </div>
+      </Sheet>
+      <Sheet open={sheet === 'visibility'} title={t.visibilityLabel} onClose={() => setSheet(undefined)}>
+        <div className={np.sheetBody}>
+          <VisibilityField value={visibility} onChange={setVisibility} />
+          <Button onClick={() => setSheet(undefined)}>{t.catchInfo.ok}</Button>
+        </div>
+      </Sheet>
+
+      <TagPeopleSheet
+        open={sheet === 'tags'}
+        onClose={() => setSheet(undefined)}
+        photos={tagPhotos}
+        tags={tags.filter((x) => items.some((it) => it.key === x.photoKey))}
+        onChange={setTags}
+      />
+
       {camera && (
         <CameraView
           onClose={() => setCamera(false)}
           onPhotos={(files) => {
             setCamera(false);
             void pick(files);
+          }}
+        />
+      )}
+      {editingItem && (
+        <PhotoEditor
+          source={editingItem.original ?? editingItem.photo.blob}
+          initial={editingItem.edit}
+          onCancel={() => setEditing(undefined)}
+          onDone={(photo, state) => {
+            setPending((all) =>
+              all.map((p) =>
+                p.key === editingItem.key
+                  ? { ...p, photo, edit: state, original: p.original ?? p.photo.blob }
+                  : p,
+              ),
+            );
+            setEditing(undefined);
           }}
         />
       )}

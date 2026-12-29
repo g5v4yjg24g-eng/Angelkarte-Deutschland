@@ -33,6 +33,9 @@ import { useHaptics } from '../haptics/useHaptics';
 import { CatchTag } from '../profile/CatchInfoFields';
 import { useAvatarZoom } from '../profile/AvatarZoom';
 import { useSaves } from './useSaves';
+import { usePostTags } from './usePostTags';
+import { PhotoTags } from '../profile/PhotoTags';
+import type { PostTag } from '../../domain/postTags';
 import { NotificationsButton } from '../notifications/NotificationsButton';
 import { nextAnchors } from '../../domain/suggestions';
 import { SuggestCarousel } from '../suggestions/SuggestCarousel';
@@ -60,6 +63,8 @@ function FeedCard({
   avatarUrl,
   saved,
   onSave,
+  tags,
+  onRemoveTag,
 }: {
   post: FeedPost;
   onDone: (message: string) => void;
@@ -69,6 +74,8 @@ function FeedCard({
   avatarUrl?: string | undefined;
   saved: boolean;
   onSave: () => void;
+  tags: readonly PostTag[];
+  onRemoveTag: (userId: string) => void;
 }) {
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [pulse, setPulse] = useState(0);
@@ -157,6 +164,13 @@ function FeedCard({
           ))}
         </ul>
         <canvas ref={canvasRef} className={styles.pikeLayer} aria-hidden="true" />
+        <PhotoTags
+          tags={tags}
+          photoIndex={index}
+          me={storedUserId() ?? undefined}
+          authorId={post.authorId}
+          onRemove={(x) => onRemoveTag(x.userId)}
+        />
       </div>
       {total > 1 && (
         <div
@@ -237,6 +251,7 @@ export function FeedList({
   const ids = state.kind === 'ready' ? state.posts.map((p) => p.id) : [];
   const reactions = useServerReactions(ids, true);
   const saves = useSaves(ids);
+  const postTags = usePostTags(ids);
   const avatars = useAvatarUrls(state.kind === 'ready' ? state.posts.map((p) => p.authorId) : []);
   // Profilvorschläge: erst nach dem ersten Laden des Feeds anfragen; die Plätze zwischen den Beiträgen bleiben fest
   const sug = useSuggestions(suggestions && state.kind === 'ready');
@@ -328,6 +343,8 @@ export function FeedList({
                   avatarUrl={avatars.get(p.authorId)}
                   saved={saves.isSaved(p.id)}
                   onSave={() => saves.toggle(p.id)}
+                  tags={postTags.tagsOf(p.id)}
+                  onRemoveTag={(userId) => postTags.remove(p.id, userId)}
                 />
                 {suggestions && carouselAt(i + 1)}
               </Fragment>
@@ -347,6 +364,7 @@ export function FeedList({
       {sug.message && <Toast onDismiss={sug.clearMessage}>{sug.message}</Toast>}
       {reactions.error && <Toast onDismiss={reactions.clearError}>{reactions.error}</Toast>}
       {saves.error && <Toast onDismiss={saves.clearError}>{saves.error}</Toast>}
+      {postTags.error && <Toast onDismiss={postTags.clearError}>{postTags.error}</Toast>}
     </>
   );
 }
