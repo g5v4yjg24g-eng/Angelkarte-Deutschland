@@ -50,3 +50,112 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* Auffächern aus dem Plus (Variante 2) */
+.fan {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  overflow: hidden;
+}
+.fan::backdrop {
+  background: rgb(6 20 25 / 0.3);
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+.fan.on::backdrop {
+  opacity: 1;
+}
+.plus {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: transform 320ms ease;
+}
+.on .plus {
+  transform: rotate(45deg);
+}
+.fanItem {
+  position: absolute;
+  right: var(--r);
+  top: var(--t);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(0) scale(0.3);
+  transform-origin: right center;
+  transition:
+    transform 260ms ease,
+    opacity 160ms ease;
+}
+.on .fanItem {
+  opacity: 1;
+  transform: translateY(var(--y)) scale(1);
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d),
+    opacity 200ms ease var(--d);
+}
+.fanItem:focus-within,
+.fanItem:focus-visible {
+  outline: none;
+}
+.fanItem:focus-within .fanBtn,
+.fanItem:focus-visible .fanBtn {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.fanLabel {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-weight: 650;
+  font-size: var(--text-md);
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(6 35 42 / 0.18);
+}
+.fanBtn {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: 0 6px 16px rgb(6 35 42 / 0.3);
+}
+.fanItem input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fan::backdrop,
+  .plus,
+  .fanItem,
+  .on .fanItem {
+    transition: none;
+  }
+}
