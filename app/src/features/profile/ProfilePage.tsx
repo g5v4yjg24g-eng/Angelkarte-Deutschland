@@ -19,8 +19,7 @@ import { useFollowCounts } from '../friends/useFollowCounts';
 import { Avatar } from './Avatar';
 import { NewPostChooser } from './NewPostChooser';
 import { usePhotos, usePosts, useProfile } from './usePhoto';
-import { ProfileAchievements } from '../achievements/ProfileAchievements';
-import { ProfileFischdex } from '../fischdex/ProfileFischdex';
+import { ProfileGlance } from './ProfileGlance';
 import { highlightedPosts } from '../../domain/profile';
 import { speciesById } from '../../domain/species';
 import { useProviders } from '../../ports/providersContext';
@@ -238,8 +237,7 @@ export function ProfilePage() {
       </div>
 
       <SyncStatusNotice />
-      <ProfileAchievements />
-      <ProfileFischdex />
+      <ProfileGlance />
       <Highlights posts={highlightedPosts(profile?.highlightPostIds, posts)} all={posts} />
 
       {posts.length === 0 ? (

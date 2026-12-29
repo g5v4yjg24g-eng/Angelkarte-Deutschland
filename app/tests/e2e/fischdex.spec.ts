@@ -78,7 +78,7 @@ test('FDX-1: Fischdex – Karten füllen sich mit dem ersten Fang, Filter, Detai
   await expect(profileCard).toContainText('Flussbarsch');
 
   // Fangbuch → Reiter Fischdex
-  await profileCard.getByRole('link', { name: 'Alle Arten' }).click();
+  await profileCard.getByRole('link', { name: 'Fischdex' }).click();
   await expect(page).toHaveURL(/\/fangbuch\/fischdex$/);
   await expect(page.getByRole('navigation', { name: 'Fangbuch' }).getByRole('link', { name: 'Fischdex' })).toBeVisible();
   await expect(page.getByText('Arten gefangen')).toBeVisible();

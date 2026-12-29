@@ -80,7 +80,7 @@ test('ERF-1: Erfolge im Profil und in der Übersicht; neue Stufe mit Hinweis; St
   await waitForApp(page);
   // Erster Abgleich: still, ohne „Neu“
   await expect(card).toContainText('7 von 22 Stufen');
-  await expect(card.getByRole('link', { name: /^Neu/ })).toHaveCount(0);
+  await expect(card.getByText('Neu', { exact: true })).toHaveCount(0);
   await expect(card.getByRole('img', { name: 'Hecht: Silber' })).toBeVisible();
 
   // ein weiterer Fang einer neuen Art → nichts Neues; dann fünf Arten → Fischarten Bronze mit Hinweis
@@ -92,12 +92,11 @@ test('ERF-1: Erfolge im Profil und in der Übersicht; neue Stufe mit Hinweis; St
   await page.reload();
   await waitForApp(page);
   // neue Stufen: im Profil als „Neu“ markiert, bis die Übersicht geöffnet wird
-  await expect(
-    card.getByRole('link', { name: /^Neu (Fischarten|Zander) in Bronze und 1 weitere/ }),
-  ).toBeVisible();
+  await expect(card.getByText('Neu', { exact: true })).toBeVisible();
+  await expect(card).toContainText(/(Fischarten|Zander) in Bronze und 1 weitere/);
   await expect(card).toContainText('9 von 22 Stufen');
 
-  await page.getByRole('link', { name: 'Alle ansehen' }).click();
+  await card.getByRole('link', { name: /^Erfolge/ }).click();
   await expect(page.getByText('Neu', { exact: true })).toHaveCount(2);
   await expect(page.getByRole('heading', { level: 1, name: 'Erfolge' })).toBeVisible();
   const list = page.getByRole('list', { name: 'Erfolge' });
@@ -127,9 +126,7 @@ test('ERF-1: Erfolge im Profil und in der Übersicht; neue Stufe mit Hinweis; St
   await waitForApp(page);
   await expect(page.getByRole('region', { name: /^Erfolge/ })).toContainText('9 von 22 Stufen');
   // angesehen: keine „Neu“-Zeile mehr
-  await expect(
-    page.getByRole('region', { name: /^Erfolge/ }).getByRole('link', { name: /^Neu/ }),
-  ).toHaveCount(0);
+  await expect(page.getByRole('region', { name: /^Erfolge/ }).getByText('Neu', { exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
