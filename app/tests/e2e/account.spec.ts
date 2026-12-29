@@ -6516,8 +6516,6 @@ test('FDX-2: Fischdex – Arten gehen mit Jahr an den Server, Sichtbarkeit wähl
   const card = page.getByRole('region', { name: /^Fischdex/ });
   await expect(card).toContainText(/2 von \d+/);
   await expect(card).toContainText('Hecht');
-  await expect(card).toContainText('seit 2025');
-  await expect(card).not.toContainText('noch offen');
   await animationsDone(page.locator('body'));
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });

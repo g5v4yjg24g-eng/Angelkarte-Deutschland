@@ -4,6 +4,14 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-19',
+    title: 'Profil kompakter',
+    items: [
+      'Erfolge und Fischdex: Im Profil stehen sie jetzt als zwei kleine Kacheln nebeneinander, mit Stand, Balken und den neuesten Abzeichen bzw. Arten.',
+      'Antippen: Die Kachel öffnet die ganze Übersicht.',
+    ],
+  },
+  {
     id: '2026-12-31-18',
     title: 'Knoten und Montagen überarbeitet',
     items: [

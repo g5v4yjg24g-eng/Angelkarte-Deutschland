@@ -16,8 +16,7 @@ import { FEED_PAGE, type FeedPost } from '../../domain/feed';
 import { AccountError } from '../../ports/account';
 import { useProviders } from '../../ports/providersContext';
 import type { RemoteAchievements } from '../../domain/sharedAchievements';
-import { AchievementCard } from '../achievements/AchievementCard';
-import { RemoteFischdex } from '../fischdex/RemoteFischdex';
+import { RemoteGlance } from './ProfileGlance';
 import type { RemoteDex } from '../../domain/fischdex';
 import { FounderBadge } from '../badges/FounderBadge';
 import { storedUserId } from '../badges/badgeStore';
@@ -283,8 +282,10 @@ export function UserProfilePage() {
         )}
       </div>
 
-      {achievements?.visible && <AchievementCard id="user-achievements" unlocked={achievements.unlocked} />}
-      {dex?.visible && <RemoteFischdex entries={dex.entries} />}
+      <RemoteGlance
+        unlocked={achievements?.visible ? achievements.unlocked : undefined}
+        dex={dex?.visible ? dex.entries : undefined}
+      />
       {isFollowing && highlights.length > 0 && (
         <section className={styles.highlights} aria-labelledby="user-highlights">
           <h2 id="user-highlights">{t.highlightsTitle}</h2>
