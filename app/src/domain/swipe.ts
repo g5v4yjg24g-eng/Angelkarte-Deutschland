@@ -9,12 +9,16 @@ export const AXIS_LOCK_PX = 10;
  * Richtung einer Wischbewegung: 'x' nur, wenn deutlich waagerecht (mehr als doppelt so weit zur Seite wie nach oben
  * oder unten), sonst 'y'; undefined, solange sie noch zu kurz ist.
  */
-export function swipeAxis(dx: number, dy: number): 'x' | 'y' | undefined {
+export function swipeAxis(dx: number, dy: number, lockPx = AXIS_LOCK_PX, ratio = 2): 'x' | 'y' | undefined {
   const ax = Math.abs(dx);
   const ay = Math.abs(dy);
-  if (Math.max(ax, ay) < AXIS_LOCK_PX) return undefined;
-  return ax > 2 * ay ? 'x' : 'y';
+  if (Math.max(ax, ay) < lockPx) return undefined;
+  return ax > ratio * ay ? 'x' : 'y';
 }
+
+/** Foto-Karussell: früher und etwas lockerer entscheiden, damit der Browser nicht vorher die Seite scrollt */
+export const CAROUSEL_LOCK_PX = 5;
+export const CAROUSEL_RATIO = 1.5;
 
 /**
  * Foto zu einer Fingerposition über den Punkten (Instagram: Punkte gedrückt halten und bewegen). `first` und `last`
