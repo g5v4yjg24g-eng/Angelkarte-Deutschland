@@ -164,8 +164,19 @@ export function ProfilePage() {
   const [restored, setRestored] = useState(false);
   /** Auswahl „Bild hochladen / Foto aufnehmen“ nach dem Plus-Knopf */
   const [chooser, setChooser] = useState(false);
+  /** Lage des Plus-Knopfs, daraus fächert die Auswahl auf; ohne Anker (leeres Profil) erscheint das Blatt */
+  const [anchor, setAnchor] = useState<DOMRect>();
 
-  const newPost = <IconButton label={t.newPost} icon={<PlusIcon />} onClick={() => setChooser(true)} />;
+  const newPost = (
+    <IconButton
+      label={t.newPost}
+      icon={<PlusIcon />}
+      onClick={(e) => {
+        setAnchor(e.currentTarget.getBoundingClientRect());
+        setChooser(true);
+      }}
+    />
+  );
 
   if (profile === undefined || posts === undefined)
     return (
@@ -244,7 +255,16 @@ export function ProfilePage() {
         <EmptyState
           icon={<ImagesIcon size={32} />}
           title={t.emptyTitle}
-          action={<Button onClick={() => setChooser(true)}>{t.firstPost}</Button>}
+          action={
+            <Button
+              onClick={() => {
+                setAnchor(undefined);
+                setChooser(true);
+              }}
+            >
+              {t.firstPost}
+            </Button>
+          }
         >
           {t.emptyText}
         </EmptyState>
@@ -283,7 +303,7 @@ export function ProfilePage() {
           {restored ? t.restored : t.deleted}
         </Toast>
       )}
-      <NewPostChooser open={chooser} onClose={() => setChooser(false)} />
+      <NewPostChooser open={chooser} anchor={anchor} onClose={() => setChooser(false)} />
     </Page>
   );
 }
