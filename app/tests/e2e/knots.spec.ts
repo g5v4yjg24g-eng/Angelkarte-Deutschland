@@ -33,8 +33,8 @@ test('KNT-4: Mehr → Knoten: Liste, Filter, Anleitung mit Schritten und Wiederg
   await expect(page.getByText('Palomarknoten')).toHaveCount(0);
   // Verbindungsknoten: zweite Schnur in eigener Farbe
   await page.getByRole('link', { name: /^FG-Knoten/ }).click();
-  await expect(page.getByText('Schritt 1 von 4')).toBeVisible();
-  await page.getByRole('button', { name: /^Zu Schritt 4:/ }).click();
+  await expect(page.getByText('Schritt 1 von 6')).toBeVisible();
+  await page.getByRole('button', { name: /^Zu Schritt 5:/ }).click();
   await expect(page.getByRole('img', { name: /^FG-Knoten: Das Vorfach dicht/ })).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.getByRole('link', { name: 'Zurück' }).click();
