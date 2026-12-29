@@ -7,7 +7,7 @@ export function TabLinks({ label, tabs }: { label: string; tabs: readonly { to: 
     <nav
       className={styles.tabs}
       aria-label={label}
-      style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}
+      style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
     >
       {tabs.map((tab) => (
         <NavLink key={tab.to} to={tab.to} end className={styles.tab ?? ''}>
