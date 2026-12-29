@@ -177,7 +177,7 @@ export function CameraView({
       </div>
 
       {!shot && !live && !error && (
-        <p className={styles.status} role="status">
+        <p className="visually-hidden" role="status">
           {t.starting}
         </p>
       )}
@@ -221,7 +221,7 @@ export function CameraView({
             </label>
             <button
               type="button"
-              className={`${styles.shutter} ${error ? styles.off : ''}`}
+              className={`${styles.shutter} ${error ? styles.off : ''} ${!live && !error ? styles.starting : ''}`}
               onClick={() => void snap()}
               disabled={!live || busy}
               aria-label={t.shutter}
