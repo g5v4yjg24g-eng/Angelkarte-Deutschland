@@ -151,10 +151,7 @@ async function shareMyProfile(
   }
 }
 
-/** Eigenes Profil, Reiter „Markiert“ (Ziel der Mitteilung) */
-export const ProfileTaggedPage = () => <ProfilePage tab="tagged" />;
-
-export function ProfilePage({ tab = 'posts' }: { tab?: 'posts' | 'tagged' } = {}) {
+export function ProfilePage() {
   const profile = useProfile();
   const posts = usePosts();
   const founder = useMyBadges().includes('founder');
@@ -162,6 +159,8 @@ export function ProfilePage({ tab = 'posts' }: { tab?: 'posts' | 'tagged' } = {}
   const num = (n: number | undefined) => (n === undefined ? t.noCount : n.toLocaleString('de-DE'));
   const navigate = useNavigate();
   const location = useLocation();
+  /** Reiter „Markiert“ (Ziel der Mitteilung): dieselbe Seite, nur die Adresse unterscheidet – so bleibt die Scrollposition */
+  const tab: 'posts' | 'tagged' = location.pathname.replace(/\/$/, '').endsWith('/markiert') ? 'tagged' : 'posts';
   const [notice, setNotice] = useState<string>();
   const { account } = useProviders();
   const [undoId, setUndoId] = useState(() => (location.state as ProfileState | null)?.deletedPostId);

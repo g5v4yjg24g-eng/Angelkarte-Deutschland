@@ -6639,8 +6639,21 @@ test('TAG-3: Profil – Reiter Beiträge | Markiert trennt eigene von markierten
   await waitForApp(page);
   const tabs = page.getByRole('navigation', { name: 'Ansicht' });
   await expect(tabs.getByRole('link', { name: 'Beiträge' })).toHaveAttribute('aria-current', 'page');
+  // Reiterwechsel springt nicht nach oben: Seite ist dieselbe, die Scrollposition bleibt
+  await page.locator('#main').evaluate((el) => {
+    const pad = document.createElement('div');
+    pad.style.height = '2000px';
+    pad.id = 'tmp-pad';
+    el.appendChild(pad);
+  });
+  const mainScroll = () => page.locator('#main').evaluate((el) => el.scrollTop);
+  await tabs.scrollIntoViewIfNeeded();
+  await page.locator('#main').evaluate((el) => el.scrollTo(0, 120));
+  const before = await mainScroll();
+  expect(before).toBeGreaterThan(0);
   await tabs.getByRole('link', { name: 'Markiert' }).click();
   await expect(page).toHaveURL(/\/profil\/markiert$/);
+  expect(await mainScroll()).toBeGreaterThan(0);
   const tile = page.getByRole('link', { name: /Beitrag von Anna, in dem markiert/ });
   await expect(tile).toBeVisible();
   await expect(tile.getByText('Anna')).toBeVisible();

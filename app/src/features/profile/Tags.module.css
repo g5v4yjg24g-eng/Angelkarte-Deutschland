@@ -268,3 +268,7 @@ a.label {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Beim Laden Platz halten, damit der Reiterwechsel die Scrollposition nicht zurücksetzt */
+.loadingBox {
+  min-height: 60dvh;
+}

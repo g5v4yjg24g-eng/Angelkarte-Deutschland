@@ -230,17 +230,10 @@ export const routes = [
                 ),
               },
               {
-                path: 'profil',
+                path: 'profil/markiert?',
                 lazy: page(
                   () => import('../features/profile/ProfilePage'),
                   (m) => m.ProfilePage,
-                ),
-              },
-              {
-                path: 'profil/markiert',
-                lazy: page(
-                  () => import('../features/profile/ProfilePage'),
-                  (m) => m.ProfileTaggedPage,
                 ),
               },
               {
