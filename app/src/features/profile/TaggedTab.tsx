@@ -18,10 +18,10 @@ const t = de.profile.tags;
 export function ProfileTabs({ active, postsTo, taggedTo }: { active: 'posts' | 'tagged'; postsTo: string; taggedTo: string }) {
   return (
     <nav className={tg.tabs} aria-label={t.tabsLabel}>
-      <Link to={postsTo} className={tg.tab} aria-current={active === 'posts' ? 'page' : undefined} aria-label={t.tabPosts}>
+      <Link to={postsTo} replace className={tg.tab} aria-current={active === 'posts' ? 'page' : undefined} aria-label={t.tabPosts}>
         <GridIcon size={24} />
       </Link>
-      <Link to={taggedTo} className={tg.tab} aria-current={active === 'tagged' ? 'page' : undefined} aria-label={t.tabTagged}>
+      <Link to={taggedTo} replace className={tg.tab} aria-current={active === 'tagged' ? 'page' : undefined} aria-label={t.tabTagged}>
         <TagPersonIcon size={24} />
       </Link>
     </nav>
@@ -63,7 +63,7 @@ export function TaggedGrid({ userId, own }: { userId: string; own: boolean }) {
     void fetchPage(last);
   };
 
-  if (!state.loaded) return <p className="muted">{de.profile.loading}</p>;
+  if (!state.loaded) return <p className={`muted ${tg.loadingBox}`}>{de.profile.loading}</p>;
   if (!state.posts.length)
     return state.error ? (
       <Notice tone="error">{de.profile.tagsLoadError}</Notice>
