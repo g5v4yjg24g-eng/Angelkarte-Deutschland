@@ -1,0 +1,94 @@
+.hidden {
+  opacity: 0;
+}
+.shown {
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+.leaving {
+  opacity: 0;
+}
+/* verschwommene, ruhige Fläche statt des Bildes (kein Vorschaubild vorhanden) */
+.blur {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 60% 70%, rgb(160 150 130 / 0.55), transparent 55%),
+    linear-gradient(180deg, var(--color-surface-2), rgb(70 84 90 / 0.9));
+  filter: blur(28px);
+}
+.ring {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  transition: transform 0.3s ease;
+}
+.small .ring {
+  width: 44px;
+  height: 44px;
+}
+.leaving .ring {
+  transform: scale(1.15);
+}
+.arc {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  stroke-dasharray: 238.8;
+  stroke-dashoffset: 238.8;
+  animation: fill 2.6s cubic-bezier(0.35, 0.1, 0.3, 1) forwards;
+}
+.swim {
+  animation: bob 1.6s ease-in-out infinite alternate;
+}
+.tail {
+  transform-box: view-box;
+  transform-origin: 31px 50px;
+  animation: wag 0.9s ease-in-out infinite alternate;
+}
+@keyframes fill {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes bob {
+  from {
+    transform: translateY(-1.5px);
+  }
+  to {
+    transform: translateY(1.5px);
+  }
+}
+@keyframes wag {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swim,
+  .tail {
+    animation: none;
+  }
+  .arc {
+    animation-duration: 0.01s;
+    stroke-dashoffset: 120;
+  }
+  .shown,
+  .overlay,
+  .ring {
+    transition: none;
+  }
+}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { de } from '../../i18n/de';
 import { Button } from '../../design/components/Button';
+import { LoadingImage } from '../../design/components/LoadingImage';
 import { EmptyState } from '../../design/components/EmptyState';
 import { Notice } from '../../design/components/Notice';
 import { GridIcon, ImagesIcon, TagPersonIcon } from '../../design/icons';
@@ -78,7 +79,7 @@ export function TaggedGrid({ userId, own }: { userId: string; own: boolean }) {
         {state.posts.map((p) => (
           <li key={p.id}>
             <Link to={userPostsLink(p.username, p)} className={styles.tile} aria-label={t.tileLabel(p.displayName)}>
-              {p.photoUrls[0] && <img src={p.photoUrls[0]} alt="" loading="lazy" decoding="async" />}
+              {p.photoUrls[0] && <LoadingImage small src={p.photoUrls[0]} alt="" loading="lazy" decoding="async" />}
               {p.photoPaths.length > 1 && (
                 <span className={styles.multi} title={de.profile.multiPhoto}>
                   <ImagesIcon size={18} />
