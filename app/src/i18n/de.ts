@@ -861,7 +861,7 @@ export const de = {
       title: 'Personen markieren',
       tapHint: 'Tippe auf das Foto, um jemanden zu markieren.',
       who: 'Wen markierst du?',
-      onlyMutual: 'Markieren kannst du Personen, die dir folgen und denen du folgst.',
+      search: 'Freunde suchen',
       none: 'Noch niemand gefunden, dem du folgst und der dir folgt.',
       needAccount: 'Zum Markieren brauchst du ein Konto.',
       loading: 'Lade Personen …',

@@ -1,6 +1,9 @@
 // Personen markieren (Wunsch Nutzer 2026-12-29): Foto antippen, dann die Person aus den gegenseitig Folgenden wählen.
 // Die Markierungen hängen am Foto (`photoKey`), die Nummer im Beitrag ergibt sich erst beim Speichern.
 import { useState } from 'react';
+import { Avatar } from './Avatar';
+import { useAvatarUrl } from './avatarUrls';
+import { matchesQuery } from '../../domain/follows';
 import { de } from '../../i18n/de';
 import { Sheet } from '../../design/components/Sheet';
 import { Button } from '../../design/components/Button';
@@ -26,6 +29,29 @@ function Img({ blob, alt }: { blob: Blob | undefined; alt: string }) {
   return url ? <img src={url} alt={alt} draggable={false} /> : null;
 }
 
+function PersonRow({
+  f,
+  enabled,
+  onPick,
+}: {
+  f: { userId: string; username: string; displayName: string };
+  enabled: boolean;
+  onPick: () => void;
+}) {
+  const url = useAvatarUrl(f.userId);
+  return (
+    <li>
+      <button type="button" className={tg.person} disabled={!enabled} onClick={onPick}>
+        <Avatar url={url} size={40} />
+        <span className={tg.personText}>
+          <strong>{f.displayName || f.username}</strong>
+          <small>@{f.username}</small>
+        </span>
+      </button>
+    </li>
+  );
+}
+
 export function TagPeopleSheet({
   open,
   onClose,
@@ -42,11 +68,12 @@ export function TagPeopleSheet({
   const { state } = useFriends();
   const [current, setCurrent] = useState(0);
   const [point, setPoint] = useState<{ x: number; y: number }>();
+  const [query, setQuery] = useState('');
   const photo = photos[Math.min(current, photos.length - 1)];
   const onPhoto = tags.filter((x) => x.photoKey === photo?.key);
   const full = tags.length >= MAX_TAGS;
   const mutual = state.kind === 'ready' ? state.list.filter((f) => f.status === 'accepted') : [];
-  const free = mutual.filter((f) => !tags.some((x) => x.userId === f.userId));
+  const free = mutual.filter((f) => !tags.some((x) => x.userId === f.userId) && matchesQuery(f, query));
 
   const place = (userId: string, username: string, displayName: string) => {
     if (!photo || !point) return;
@@ -55,6 +82,7 @@ export function TagPeopleSheet({
       { photoKey: photo.key, userId, username, displayName, x: point.x, y: point.y },
     ]);
     setPoint(undefined);
+    setQuery('');
   };
 
   return (
@@ -109,32 +137,11 @@ export function TagPeopleSheet({
                 {x.displayName || x.username}
               </span>
             ))}
+            {!full && <span className={tg.stageHint}>{point ? t.who : t.tapHint}</span>}
             {point && <span className={tg.dot} style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }} />}
           </div>
         )}
-        {full ? <p className="muted">{t.limit(MAX_TAGS)}</p> : <p className="muted">{t.tapHint}</p>}
-
-        {point && (
-          <section aria-label={t.who} className={np.sheetBody}>
-            <h3 className={tg.heading}>{t.who}</h3>
-            {state.kind === 'signedOut' && <Notice>{t.needAccount}</Notice>}
-            {state.kind === 'loading' && <p className="muted">{t.loading}</p>}
-            {state.kind === 'error' && <Notice tone="error">{t.error}</Notice>}
-            {state.kind === 'ready' && !free.length && <p className="muted">{t.none}</p>}
-            <ul className={tg.people}>
-              {free.map((f) => (
-                <li key={f.userId}>
-                  <button type="button" className={tg.person} onClick={() => place(f.userId, f.username, f.displayName)}>
-                    <strong>{f.displayName || f.username}</strong>
-                    <small>@{f.username}</small>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <small className="muted">{t.onlyMutual}</small>
-          </section>
-        )}
-
+        {full && <p className="muted">{t.limit(MAX_TAGS)}</p>}
         {tags.length > 0 && (
           <ul className={tg.chips}>
             {tags.map((x) => (
@@ -151,6 +158,32 @@ export function TagPeopleSheet({
               </li>
             ))}
           </ul>
+        )}
+        {state.kind === 'signedOut' && <Notice>{t.needAccount}</Notice>}
+        {state.kind === 'loading' && <p className="muted">{t.loading}</p>}
+        {state.kind === 'error' && <Notice tone="error">{t.error}</Notice>}
+        {state.kind === 'ready' && !mutual.length && <p className="muted">{t.none}</p>}
+        {mutual.length > 0 && (
+          <section aria-label={t.who} className={tg.picker}>
+            <input
+              type="search"
+              className={tg.search}
+              value={query}
+              placeholder={t.search}
+              aria-label={t.search}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <ul className={tg.people}>
+              {free.map((f) => (
+                <PersonRow
+                  key={f.userId}
+                  f={f}
+                  enabled={!!point && !full}
+                  onPick={() => place(f.userId, f.username, f.displayName)}
+                />
+              ))}
+            </ul>
+          </section>
         )}
         <Button onClick={onClose}>{t.done}</Button>
       </div>
