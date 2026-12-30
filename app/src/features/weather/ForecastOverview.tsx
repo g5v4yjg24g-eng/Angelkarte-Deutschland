@@ -5,11 +5,13 @@ import { de } from '../../i18n/de';
 import type { DaySummary, Forecast, ForecastHour } from '../../domain/forecast';
 import { barSpan, hourStrip, pct, tempBounds, tempColor, weatherIcon } from '../../domain/forecastView';
 import { ClockIcon, CalendarIcon, ChevronRightIcon } from '../../design/icons';
-import { NowCard } from './NowCard';
+import { NowCard, NowTiles } from './NowCard';
+import { BiteRing } from './BiteRing';
+import { RainCard } from './RainCard';
 import { WeatherIcon } from './WeatherIcon';
 import { DayDetailSheet } from './DayDetailSheet';
 import { OutlookChip } from './OutlookChip';
-import { dayOutlook } from '../../domain/fishingOutlook';
+import { dayOutlook, type Outlook } from '../../domain/fishingOutlook';
 import styles from './WeatherView.module.css';
 
 const t = de.forecast;
@@ -23,6 +25,13 @@ const time = (ms: number) =>
 const codeText = (c?: number) => (c === undefined ? '' : (w.codes[c] ?? w.codeUnknown(c)));
 /** ab dieser Regenwahrscheinlichkeit steht die Zahl unter dem Symbol */
 const SHOW_PRECIP = 30;
+const UNKNOWN_OUTLOOK: Outlook = {
+  level: 'unknown',
+  score: 0,
+  reasons: [],
+  safety: { thunder: false, storm: false },
+  twilight: [],
+};
 
 export function ForecastOverview({
   f,
@@ -43,11 +52,17 @@ export function ForecastOverview({
   const nowIcon = nowHour?.kind === 'hour' ? nowHour.icon : undefined;
   const bounds = tempBounds(days.map((d) => d.day));
   const today = days.find((d) => berlinDate(d.t) === berlinDate(nowMs));
+  const todayOutlook = today ? dayOutlook(today) : UNKNOWN_OUTLOOK;
   const dayName = (ms: number) => (berlinDate(ms) === berlinDate(nowMs) ? t.today : t.weekdayShort(ms));
 
   return (
     <>
-      <NowCard now={now} today={today} icon={nowIcon} change={change} />
+      <div className={todayOutlook.level === 'unknown' ? undefined : styles.topRow}>
+        <BiteRing outlook={todayOutlook} />
+        <NowCard now={now} today={today} icon={nowIcon} />
+      </div>
+      <NowTiles now={now} change={change} />
+      <RainCard f={f} nowMs={nowMs} />
 
       <section className={styles.card} aria-labelledby="wx-hourly">
         <h2 id="wx-hourly" className={styles.cardTitle}>

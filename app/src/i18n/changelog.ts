@@ -4,6 +4,14 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-22',
+    title: 'Neues Wetter-Design',
+    items: [
+      'Oben: Die Beißprognose steht als Ring neben dem aktuellen Wetter, Luftdruck, Wind und Luftfeuchte darunter als Kacheln.',
+      'Niederschlag: Balken für jede der nächsten 24 Stunden, mit Summe und Satz wie „Regen von 04 bis 09 Uhr, danach trocken“.',
+    ],
+  },
+  {
     id: '2026-12-31-21',
     title: 'Personen markieren',
     items: [

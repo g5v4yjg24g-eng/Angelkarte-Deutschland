@@ -37,6 +37,7 @@ async function fakeForecast(page: Page) {
           pressure_msl: hours.map((_, i) => 1025 - i * 0.1),
           temperature_2m: hours.map(() => 9),
           apparent_temperature: hours.map(() => 6),
+          precipitation: hours.map((_, i) => (i % 24 >= 14 && i % 24 <= 16 ? 1.2 : 0)),
           precipitation_probability: hours.map((_, i) => (i % 24 === 15 ? 70 : 10)),
           wind_speed_10m: hours.map(() => 4),
           wind_direction_10m: hours.map(() => 270),
@@ -129,11 +130,16 @@ test('FC-1: Wetter-Bereich mit Vorhersage, Luftdruck-Verlauf, Ortswahl, Zwischen
   await expect(now).toContainText('9°');
   await expect(now).toContainText('Bedeckt');
   await expect(now).toContainText('H: 12° T: 5°');
-  // rechts: Luftdruck mit Trend, Wind mit Böen, Luftfeuchte
-  await expect(now).toContainText('Luftdruck');
-  await expect(now).toContainText('4 m/s (W)');
-  await expect(now).toContainText('Böen: 9 m/s');
-  await expect(now).toContainText('74 %');
+  // Kacheln darunter (Entwurf H): Luftdruck mit Trend, Wind mit Böen, Luftfeuchte
+  const tiles = page.getByRole('term').first().locator('xpath=ancestor::dl');
+  await expect(tiles).toContainText('Luftdruck');
+  await expect(tiles).toContainText('4 m/s (W)');
+  await expect(tiles).toContainText('Böen: 9 m/s');
+  await expect(tiles).toContainText('74 %');
+  // Niederschlag der nächsten 24 Stunden (H1)
+  const rain = page.getByRole('region', { name: /Niederschlag/ });
+  await expect(rain).toBeVisible();
+  await expect(rain.getByRole('img', { name: /Niederschlag je Stunde\. Regen/ })).toBeVisible();
   await expect(page.getByText(/−0,3 hPa in 3 h/)).toBeVisible();
   await expect(page.getByRole('img', { name: /Luftdruck-Verlauf von/ })).toBeVisible();
   // Stundenleiste und Tagesliste wie beim iPhone-Wetter

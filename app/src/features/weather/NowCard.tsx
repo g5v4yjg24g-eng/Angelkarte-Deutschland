@@ -1,5 +1,5 @@
-// „Jetzt“-Karte (Vorlage Nutzer 2026-11-12): links Temperatur, Symbol, Wetterlage und Höchst-/Tiefstwert, rechts
-// Luftdruck mit Trend, Wind mit Böen und Luftfeuchte. Fehlende Werte fehlen einfach.
+// „Jetzt“-Karte (Vorlage Nutzer 2026-11-12, neu geordnet nach Entwurf H 2026-12-31): Temperatur, Symbol, Wetterlage und
+// Höchst-/Tiefstwert; Luftdruck, Wind und Luftfeuchte als Kacheln darunter. Fehlende Werte fehlen einfach.
 import { de } from '../../i18n/de';
 import { compassIndex } from '../../domain/weather';
 import type { DaySummary, ForecastHour } from '../../domain/forecast';
@@ -50,58 +50,67 @@ export function NowCard({
   now,
   today,
   icon,
-  change,
 }: {
   now: ForecastHour | undefined;
   today: DaySummary | undefined;
   icon: WeatherIconKey | undefined;
-  change: number | undefined;
 }) {
-  const compass = now?.windDirDeg === undefined ? undefined : w.compass[compassIndex(now.windDirDeg)];
   return (
-    <section className={`${styles.card} ${styles.nowGrid}`} aria-label={t.now}>
+    <section className={styles.card} aria-label={t.now}>
       <div className={styles.nowMain}>
         <p className={styles.nowLabel}>{t.now}</p>
         <div className={styles.nowTempRow}>
           {now?.tempC !== undefined && <span className={styles.nowTemp}>{t.deg(now.tempC)}</span>}
-          {icon && <WeatherIcon icon={icon} size={64} />}
+          {icon && <WeatherIcon icon={icon} size={44} />}
         </div>
         <p className={styles.nowSky}>{codeText(now?.code)}</p>
         {today?.day.tMax !== undefined && today.day.tMin !== undefined && (
           <p className={styles.nowHiLo}>{t.hiLo(today.day.tMax, today.day.tMin)}</p>
         )}
       </div>
-      <dl className={styles.nowMetrics}>
-        {now?.pressureHpa !== undefined && (
-          <div className={styles.metric}>
-            <GaugeIcon size={26} />
-            <dt>{t.pressure}</dt>
-            <dd>
-              <span className={styles.metricLine}>
-                {Math.round(now.pressureHpa).toLocaleString('de-DE')} hPa
-                {change !== undefined && <Trend change={change} />}
-              </span>
-            </dd>
-          </div>
-        )}
-        {now?.windMs !== undefined && (
-          <div className={styles.metric}>
-            <WindIcon size={26} />
-            <dt>{t.windLabel}</dt>
-            <dd>
-              {one(now.windMs)} m/s{compass && ` (${compass})`}
-              {now.gustMs !== undefined && <small>{t.gustLabel(now.gustMs)}</small>}
-            </dd>
-          </div>
-        )}
-        {now?.humidityPct !== undefined && (
-          <div className={styles.metric}>
-            <DropIcon size={26} />
-            <dt>{t.humidity}</dt>
-            <dd>{t.humidityValue(now.humidityPct)}</dd>
-          </div>
-        )}
-      </dl>
     </section>
+  );
+}
+
+/** Kacheln unter „Jetzt“: Luftdruck mit Trend, Wind mit Böen, Luftfeuchte; fehlende Werte fehlen einfach. */
+export function NowTiles({ now, change }: { now: ForecastHour | undefined; change: number | undefined }) {
+  const compass = now?.windDirDeg === undefined ? undefined : w.compass[compassIndex(now.windDirDeg)];
+  const has = now?.pressureHpa !== undefined || now?.windMs !== undefined || now?.humidityPct !== undefined;
+  if (!has) return null;
+  return (
+    <dl className={styles.tiles} aria-label={t.nowValues}>
+      {now?.pressureHpa !== undefined && (
+        <div className={styles.tile}>
+          <dt>
+            <GaugeIcon size={18} /> {t.pressure}
+          </dt>
+          <dd>
+            <span className={styles.metricLine}>
+              {Math.round(now.pressureHpa).toLocaleString('de-DE')} hPa
+              {change !== undefined && <Trend change={change} />}
+            </span>
+          </dd>
+        </div>
+      )}
+      {now?.windMs !== undefined && (
+        <div className={styles.tile}>
+          <dt>
+            <WindIcon size={18} /> {t.windLabel}
+          </dt>
+          <dd>
+            {one(now.windMs)} m/s{compass && ` (${compass})`}
+            {now.gustMs !== undefined && <small>{t.gustLabel(now.gustMs)}</small>}
+          </dd>
+        </div>
+      )}
+      {now?.humidityPct !== undefined && (
+        <div className={styles.tile}>
+          <dt>
+            <DropIcon size={18} /> {t.humidity}
+          </dt>
+          <dd>{t.humidityValue(now.humidityPct)}</dd>
+        </div>
+      )}
+    </dl>
   );
 }
