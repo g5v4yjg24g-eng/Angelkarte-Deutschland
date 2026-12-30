@@ -220,7 +220,7 @@ export function ProfilePage() {
         </section>
         {profile?.bio && <p className={styles.bio}>{profile.bio}</p>}
         {profile && <ProfileFacts profile={profile} />}
-        <div className={styles.buttons}>
+        <div className={`${styles.buttons} ${styles.buttonsOwn}`}>
           <Button variant="secondary" onClick={() => void navigate('/profil/bearbeiten')}>
             {t.edit}
           </Button>

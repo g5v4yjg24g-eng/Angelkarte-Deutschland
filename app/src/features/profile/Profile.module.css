@@ -78,6 +78,16 @@
   grid-template-columns: 1fr 1fr auto auto;
   gap: var(--space-2);
 }
+/* Eigenes Profil: Bearbeiten | Profil teilen oben, die drei Symbole darunter in einer Reihe (Wunsch Nutzer 2026-12-30) */
+.buttonsOwn {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.buttonsOwn > :nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.buttonsOwn > :nth-child(n + 3) {
+  grid-column: span 2;
+}
 .buttons > button {
   width: 100%;
   min-width: 0;
