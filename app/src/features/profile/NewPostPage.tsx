@@ -215,20 +215,22 @@ export function NewPostPage() {
     if (!pending.some((p) => p.key === key)) materialize();
     setEditing(key);
   };
-  const items: { key: string; thumb: Blob | undefined; remove: () => void }[] = [
+  const items: { key: string; thumb: Blob | undefined; full: Blob | undefined; remove: () => void }[] = [
     ...takenFromCatch.map((p) => ({
       key: `catch-${p.id}`,
       thumb: p.thumb ?? p.blob,
+      full: p.blob,
       remove: () => setSkipped((s) => [...s, p.id]),
     })),
     ...pending.map((p) => ({
       key: p.key,
       thumb: p.photo.thumb,
+      full: p.photo.blob,
       remove: () => setPending((all) => all.filter((x) => x.key !== p.key)),
     })),
   ];
   // Markierungen mit der Nummer des Fotos im Beitrag; nicht bei „Nur ich“, nicht für entfernte Fotos
-  const tagPhotos = items.map((it) => ({ key: it.key, blob: it.thumb }));
+  const tagPhotos = items.map((it) => ({ key: it.key, blob: it.full ?? it.thumb }));
   const taggingAllowed = highlight || visibility !== 'private';
   const postTags = taggingAllowed
     ? tags.flatMap(({ photoKey, ...rest }) => {
@@ -339,7 +341,7 @@ export function NewPostPage() {
           <>
             <div className={np.hero}>
               <button type="button" className={np.coverBig} onClick={() => startEdit(first.key)} aria-label={t.editPhoto(1)}>
-                <Thumb blob={first.thumb} alt="" />
+                <Thumb blob={first.full ?? first.thumb} alt="" />
                 <span className={np.editBadge} aria-hidden="true">
                   <CropIcon size={16} />
                 </span>
