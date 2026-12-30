@@ -6,7 +6,8 @@ import { Button, IconButton } from '../../design/components/Button';
 import { TextArea } from '../../design/components/Field';
 import { Notice } from '../../design/components/Notice';
 import { Sheet } from '../../design/components/Sheet';
-import { MoreIcon } from '../../design/icons';
+import { BlockIcon, FlagIcon, MoreIcon, UserIcon } from '../../design/icons';
+import { OptionsPopover, type PopoverAnchor } from './OptionsPopover';
 import {
   REPORT_DETAILS_MAX,
   REPORT_REASONS,
@@ -40,6 +41,7 @@ export function SafetyMenu({
   const [step, setStep] = useState<'closed' | 'menu' | 'report' | 'block'>('closed');
   const [reason, setReason] = useState<ReportReason>();
   const [details, setDetails] = useState('');
+  const [anchor, setAnchor] = useState<PopoverAnchor | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -85,31 +87,30 @@ export function SafetyMenu({
       <IconButton
         label={t.options(owner.name)}
         icon={<MoreIcon size={20} />}
-        onClick={() => setStep('menu')}
+        onClick={(e) => {
+          setAnchor({ el: e.currentTarget, rect: e.currentTarget.getBoundingClientRect() });
+          setStep('menu');
+        }}
       />
-      <Sheet open={step !== 'closed'} title={title} onClose={close}>
-        {step === 'menu' && (
-          <div className={styles.menu}>
-            {extra?.map((e) => (
-              <Button
-                key={e.label}
-                variant="secondary"
-                onClick={() => {
-                  close();
-                  e.onSelect();
-                }}
-              >
-                {e.label}
-              </Button>
-            ))}
-            <Button variant="secondary" onClick={() => setStep('report')}>
-              {t.report}
-            </Button>
-            <Button variant="danger" onClick={() => setStep('block')}>
-              {t.block(owner.name)}
-            </Button>
-          </div>
-        )}
+      <OptionsPopover
+        open={step === 'menu'}
+        anchor={anchor}
+        label={t.optionsTitle}
+        onClose={close}
+        items={[
+          ...(extra ?? []).map((e) => ({
+            label: e.label,
+            icon: <UserIcon size={22} />,
+            onSelect: () => {
+              close();
+              e.onSelect();
+            },
+          })),
+          { label: t.report, icon: <FlagIcon size={22} />, onSelect: () => setStep('report') },
+          { label: t.block(owner.name), icon: <BlockIcon size={22} />, danger: true, onSelect: () => setStep('block') },
+        ]}
+      />
+      <Sheet open={step === 'report' || step === 'block'} title={title} onClose={close}>
         {step === 'report' && (
           <form className={styles.form} onSubmit={submitReport}>
             <fieldset className={styles.reasons}>

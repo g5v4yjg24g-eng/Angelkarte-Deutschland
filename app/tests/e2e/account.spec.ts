@@ -2787,8 +2787,8 @@ test('MOD-2: Beitrag im Feed melden – Grund wählen, Meldung geht an den Serve
   await waitForApp(page);
   await expect(page.getByText('Zander am Abend')).toBeVisible();
   await page.getByRole('button', { name: 'Optionen zu Anna' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Optionen' });
-  await sheet.getByRole('button', { name: 'Melden' }).click();
+  const sheet = page.getByRole('menu', { name: 'Optionen' });
+  await sheet.getByRole('menuitem', { name: 'Melden' }).click();
   const report = page.getByRole('dialog', { name: 'Melden' });
   await expect(report.getByText('Was stimmt mit diesem Beitrag nicht?')).toBeVisible();
   await expect(report.getByRole('button', { name: 'Meldung senden' })).toBeDisabled();
@@ -2835,8 +2835,8 @@ test('MOD-3: Freund blockieren und wieder freigeben – Folgen endet in beide Ri
   const list = page.getByRole('list', { name: 'Follower (1)' });
   await list.getByRole('button', { name: 'Optionen zu Anna' }).click();
   await page
-    .getByRole('dialog', { name: 'Optionen' })
-    .getByRole('button', { name: 'Anna blockieren' })
+    .getByRole('menu', { name: 'Optionen' })
+    .getByRole('menuitem', { name: 'Anna blockieren' })
     .click();
   const confirm = page.getByRole('dialog', { name: 'Anna blockieren?' });
   await expect(confirm.getByText(/folgt euch dann nicht mehr/)).toBeVisible();
@@ -2877,7 +2877,7 @@ test('MOD-4: geteilten Spot melden – auf der Karte und in der Liste ausgeblend
   await incoming.getByRole('button', { name: 'Spots ansehen (1)' }).click();
   await expect(incoming.getByText('Buhne 3')).toBeVisible();
   await incoming.getByRole('button', { name: 'Optionen zu Anna' }).click();
-  await page.getByRole('dialog', { name: 'Optionen' }).getByRole('button', { name: 'Melden' }).click();
+  await page.getByRole('menu', { name: 'Optionen' }).getByRole('menuitem', { name: 'Melden' }).click();
   const report = page.getByRole('dialog', { name: 'Melden' });
   await expect(report.getByText('Was stimmt mit diesem Spot nicht?')).toBeVisible();
   await report.getByRole('radio', { name: 'Daten anderer ohne Zustimmung' }).check();
@@ -2942,7 +2942,7 @@ test('REACT-2: Feed – Daumen hoch und Kommentare bei Annas Beitrag, Annas Komm
   expect(calls.comments.map((c) => c.body)).toEqual(['Bei Sonnenuntergang gefangen']);
   // Annas Kommentar melden
   await sheet.getByRole('button', { name: 'Optionen zu Anna' }).click();
-  await page.getByRole('dialog', { name: 'Optionen' }).getByRole('button', { name: 'Melden' }).click();
+  await page.getByRole('menu', { name: 'Optionen' }).getByRole('menuitem', { name: 'Melden' }).click();
   const report = page.getByRole('dialog', { name: 'Melden' });
   await expect(report.getByText('Was stimmt mit diesem Kommentar nicht?')).toBeVisible();
   await report.getByRole('radio', { name: 'Spam oder Werbung' }).check();
