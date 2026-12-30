@@ -297,8 +297,14 @@ test('CAL-1: Angelkalender – Termin eintragen, Wetter am Gewässer, bearbeiten
   });
   if (inTwo.slice(0, 7) !== new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }).slice(0, 7))
     await page.getByRole('button', { name: 'Nächster Monat' }).click();
-  await page.getByRole('button', { name: dayName, exact: true }).click();
-  await page.getByRole('button', { name: 'Termin eintragen' }).click();
+  await page.getByRole('button', { name: new RegExp(`^${dayName}(,|$)`) }).click();
+  // Tagesblatt (Entwurf E): Beißprognose, Sonne, Mond; Tage sind nach der Prognose eingefärbt
+  const dayDialog = page.getByRole('dialog', { name: /\d{4}$/ });
+  await expect(dayDialog.getByText('Mond')).toBeVisible();
+  await expect(dayDialog.getByText('Sonne')).toBeVisible();
+  await expect(dayDialog).toContainText(/günstig|mittel|schwierig/);
+  await expect(page.getByRole('list', { name: 'Farbe = Beißprognose' })).toBeVisible();
+  await dayDialog.getByRole('button', { name: 'Termin eintragen' }).click();
   const sheet = page.getByRole('dialog', { name: 'Neuer Angeltermin' });
   await expect(sheet.getByLabel('Tag')).toHaveValue(inTwo);
   await sheet.getByLabel('Von').fill('06:00');
