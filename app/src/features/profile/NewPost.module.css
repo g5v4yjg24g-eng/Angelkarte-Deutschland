@@ -192,3 +192,48 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Großes Foto (Wunsch Nutzer 2026-12-29): echtes 4:5, so groß wie der Platz erlaubt (kein Scrollen), Fotoreihe liegt darauf */
+.hero {
+  position: relative;
+  justify-self: center;
+  width: min(100%, calc((100dvh - 545px) * 0.8));
+  min-width: min(100%, 150px);
+}
+.coverBig {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-2);
+  cursor: pointer;
+}
+.coverBig:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.stripOver {
+  position: absolute;
+  left: var(--space-2);
+  right: 44px;
+  bottom: var(--space-2);
+  padding-top: 8px;
+}
+.stripOver .stripBtn,
+.stripOver .add {
+  width: 44px;
+  height: 44px;
+  border-color: rgb(255 255 255 / 0.7);
+}
+.stripOver .add {
+  background: rgb(10 24 29 / 0.6);
+  color: #fff;
+}
+.stripOver .remove {
+  top: -2px;
+  right: -2px;
+}
