@@ -22,6 +22,8 @@ import {
 import { ACCOUNT_STORAGE_KEY } from '../../ports/account';
 import { usePapers } from '../papers/usePapers';
 import { localToday, needAttention } from '../../domain/papers';
+import { useState } from 'react';
+import { AccountCard } from './AccountCard';
 import { useIsModerator } from '../moderation/admin/useIsModerator';
 import styles from '../../design/components/Page.module.css';
 
@@ -38,10 +40,12 @@ function hasStoredSession(): boolean {
 
 export function MorePage() {
   const moderator = useIsModerator();
+  const [cardShown, setCardShown] = useState(false);
   const papers = usePapers();
   const due = papers ? needAttention(papers, localToday(new Date())).length : 0;
   return (
     <Page title={t.title}>
+      <AccountCard onShown={setCardShown} />
       {moderator && (
         <div className={styles.card}>
           <ListLink
@@ -74,12 +78,14 @@ export function MorePage() {
       </Section>
       <Section title={t.groupAccount}>
         <div className={styles.card}>
-          <ListLink
-            to="/mehr/konto"
-            icon={<UserIcon />}
-            title={t.account}
-            {...(hasStoredSession() ? { hint: t.accountHintSignedIn } : {})}
-          />
+          {!cardShown && (
+            <ListLink
+              to="/mehr/konto"
+              icon={<UserIcon />}
+              title={t.account}
+              {...(hasStoredSession() ? { hint: t.accountHintSignedIn } : {})}
+            />
+          )}
           <ListLink to="/mehr/daten" icon={<DatabaseIcon />} title={t.backup} />
         </div>
       </Section>

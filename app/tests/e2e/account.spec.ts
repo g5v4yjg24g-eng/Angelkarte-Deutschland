@@ -1827,6 +1827,15 @@ test('ACC-3: Konto registrieren mit Passwort und Bestätigungscode, Profil, Anze
   );
   await expect(page.getByRole('button', { name: 'Konto endgültig löschen' })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  // Visitenkarte ganz oben unter Mehr führt zu den Kontoeinstellungen
+  await page.goto('/mehr');
+  const card = page.getByRole('link', { name: /^Kontodetails: Max M\./ });
+  await expect(card).toBeVisible();
+  await expect(card.getByText('@zander.max')).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Konto$/ })).toHaveCount(0);
+  await card.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Kontodetails' })).toBeVisible();
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
