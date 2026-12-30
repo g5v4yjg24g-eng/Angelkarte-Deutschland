@@ -6,6 +6,7 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { ProfileTabs, TaggedGrid } from './TaggedTab';
 import { de } from '../../i18n/de';
 import { Page } from '../../design/components/Page';
+import { LoadingImage } from '../../design/components/LoadingImage';
 import { Button } from '../../design/components/Button';
 import { EmptyState } from '../../design/components/EmptyState';
 import { Notice } from '../../design/components/Notice';
@@ -323,7 +324,7 @@ function RemoteTile({ post, n, username }: { post: FeedPost; n: number; username
         className={styles.tile}
         aria-label={de.profile.openPost(n, post.caption)}
       >
-        {url && <img src={url} alt="" loading="lazy" decoding="async" />}
+        {url && <LoadingImage small src={url} alt="" loading="lazy" decoding="async" />}
         {post.photoPaths.length > 1 && (
           <span className={styles.multi} title={de.profile.multiPhoto}>
             <ImagesIcon size={18} />

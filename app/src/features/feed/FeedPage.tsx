@@ -5,6 +5,7 @@ import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { Link } from 'react-router';
 import { de } from '../../i18n/de';
 import { Page } from '../../design/components/Page';
+import { LoadingImage } from '../../design/components/LoadingImage';
 import { Button } from '../../design/components/Button';
 import { EmptyState } from '../../design/components/EmptyState';
 import { Notice } from '../../design/components/Notice';
@@ -154,7 +155,7 @@ function FeedCard({
           {post.photoUrls.map((url, i) => (
             <li key={post.photoPaths[i] ?? i} aria-roledescription="slide" aria-label={t.photo(i + 1, total)}>
               {url && Math.abs(i - index) <= NEAR ? (
-                <img src={url} alt="" loading="eager" decoding="async" draggable={false} />
+                <LoadingImage src={url} alt="" loading="eager" decoding="async" draggable={false} />
               ) : url ? (
                 <span className={styles.far} aria-hidden="true" />
               ) : (
