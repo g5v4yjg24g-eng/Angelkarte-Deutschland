@@ -1,6 +1,7 @@
 // Neuer Beitrag: Fotos wählen (neu kodiert, ohne EXIF), Text, optional mit einem Fang verknüpfen. Ist ein Fang
 // gewählt, lassen sich seine Fotos übernehmen (als Kopie). Aufruf aus einem Fang: /profil/neu?fang=<id>.
 // Aus einer Session (Paket 12): /profil/neu?session=<id> – fügt ein Bild der Zusammenfassung (ohne Ort) ein.
+import { useProviders } from '../../ports/providersContext';
 import { usePromptBlock } from '../trips/promptBlock';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -62,6 +63,7 @@ export function NewPostPage() {
   // beim Beitrag-Erstellen kein Fenster „Session startet“ dazwischen (Wunsch Nutzer 2026-11-11)
   usePromptBlock();
   const navigate = useNavigate();
+  const { photoPicker } = useProviders();
   const [params] = useSearchParams();
   const [catchId, setCatchId] = useState(params.get('fang') ?? '');
   const [pending, setPending] = useState<Pending[]>([]);
@@ -241,27 +243,41 @@ export function NewPostPage() {
   const first = items[0];
   const editingItem = pending.find((p) => p.key === editing);
 
-  const fileInput = (children: ReactNode, className: string | undefined) => (
-    <label className={className} aria-disabled={full || undefined}>
-      {children}
-      <input
-        type="file"
-        accept="image/*"
-        multiple
+  const fileInput = (children: ReactNode, className: string | undefined) =>
+    photoPicker.available ? (
+      // iPhone-App: direkt die Mediathek, ohne das Zwischenmenü von iOS
+      <button
+        type="button"
+        className={className}
         disabled={full}
-        onChange={(e) => {
-          const files = [...(e.target.files ?? [])];
-          e.target.value = '';
-          if (files.length) void pick(files);
-        }}
-      />
-    </label>
-  );
+        onClick={() => void photoPicker.pick().then((files) => (files.length ? pick(files) : undefined))}
+      >
+        {children}
+      </button>
+    ) : (
+      <label className={className} aria-disabled={full || undefined}>
+        {children}
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          disabled={full}
+          onChange={(e) => {
+            const files = [...(e.target.files ?? [])];
+            e.target.value = '';
+            if (files.length) void pick(files);
+          }}
+        />
+      </label>
+    );
 
   const catchValue = chosen ? catchSummary(chosen) : t.noCatch;
   const speciesName = species ? speciesById(species)?.de : undefined;
   const parsedLength = parsePostLength(length);
-  const infoValue = [speciesName, typeof parsedLength === 'number' ? `${lengthText(parsedLength)} cm` : undefined]
+  const infoValue = [
+    speciesName,
+    typeof parsedLength === 'number' ? `${lengthText(parsedLength)} cm` : undefined,
+  ]
     .filter(Boolean)
     .join(' · ');
   const row = (kind: SheetKind, label: string, value: string) => (
@@ -278,7 +294,12 @@ export function NewPostPage() {
     <ul className={first ? `${np.strip} ${np.stripOver}` : np.strip} aria-label={t.postPhotos}>
       {items.map((it, i) => (
         <li key={it.key} className={np.stripItem}>
-          <button type="button" className={np.stripBtn} onClick={() => startEdit(it.key)} aria-label={t.editPhoto(i + 1)}>
+          <button
+            type="button"
+            className={np.stripBtn}
+            onClick={() => startEdit(it.key)}
+            aria-label={t.editPhoto(i + 1)}
+          >
             <Thumb blob={it.thumb} alt={t.photoAlt(i + 1)} />
           </button>
           <button type="button" className={np.remove} aria-label={t.removePhoto(i + 1)} onClick={it.remove}>
@@ -317,7 +338,12 @@ export function NewPostPage() {
       title={t.newPost}
       back="/profil"
       action={
-        <button type="submit" form="new-post-form" className={np.submit} disabled={busy || summary === 'loading'}>
+        <button
+          type="submit"
+          form="new-post-form"
+          className={np.submit}
+          disabled={busy || summary === 'loading'}
+        >
           {t.publish}
         </button>
       }
@@ -340,7 +366,12 @@ export function NewPostPage() {
         {first ? (
           <>
             <div className={np.hero}>
-              <button type="button" className={np.coverBig} onClick={() => startEdit(first.key)} aria-label={t.editPhoto(1)}>
+              <button
+                type="button"
+                className={np.coverBig}
+                onClick={() => startEdit(first.key)}
+                aria-label={t.editPhoto(1)}
+              >
                 <Thumb blob={first.full ?? first.thumb} alt="" />
                 <span className={np.editBadge} aria-hidden="true">
                   <CropIcon size={16} />
@@ -386,11 +417,14 @@ export function NewPostPage() {
           {row('catch', t.linkCatch, catchValue)}
           {row('info', t.catchInfo.rowLabel, infoValue || t.catchInfo.none)}
           {!highlight && row('visibility', t.visibilityLabel, t.visibility[visibility])}
-          {storedUserId() && taggingAllowed && !!first && row(
-            'tags',
-            de.profile.tags.row,
-            postTags.length ? de.profile.tags.rowCount(postTags.length) : de.profile.tags.rowNone,
-          )}
+          {storedUserId() &&
+            taggingAllowed &&
+            !!first &&
+            row(
+              'tags',
+              de.profile.tags.row,
+              postTags.length ? de.profile.tags.rowCount(postTags.length) : de.profile.tags.rowNone,
+            )}
         </div>
         {groupId && storedUserId() && (
           <label className={styles.highlightPick}>

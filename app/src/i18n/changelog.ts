@@ -4,6 +4,13 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-24',
+    title: 'Fotos direkt auswählen',
+    items: [
+      'Bild hochladen: In der App öffnet sich sofort deine Fotomediathek, ohne Zwischenmenü – auch mehrere Fotos auf einmal.',
+    ],
+  },
+  {
     id: '2026-12-31-23',
     title: 'Angelkalender mit Beißprognose',
     items: [

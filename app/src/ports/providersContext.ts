@@ -10,6 +10,7 @@ import type { UsageCounter } from './usage';
 import type { AccountProvider } from './account';
 import type { PushProvider } from './push';
 import type { HapticsProvider } from './haptics';
+import type { PhotoPickerProvider } from './photoPicker';
 import type { BackgroundRoute } from './backgroundRoute';
 import type { AppLinks } from './appLinks';
 import type { LiveActivityProvider } from './liveActivity';
@@ -32,6 +33,7 @@ export interface Providers {
   account: AccountProvider;
   push: PushProvider;
   haptics: HapticsProvider;
+  photoPicker: PhotoPickerProvider;
   /** Hintergrund-Route – nur in der iPhone-App, sonst fehlt der Anbieter */
   route?: BackgroundRoute | undefined;
   /** Universal Links (geteilte Profile) – nur in der iPhone-App */
