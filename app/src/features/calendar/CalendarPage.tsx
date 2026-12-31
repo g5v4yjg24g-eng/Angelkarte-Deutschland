@@ -47,6 +47,10 @@ import { useWaterOptions, type PlaceOption } from '../weather/useForecastPlace';
 import { useWeatherEnabled } from '../weather/useWeatherEnabled';
 import { WeatherTabs } from '../weather/WeatherTabs';
 import { TripWeather } from './TripWeather';
+import { useCalendarForecast } from './useCalendarForecast';
+import { outlookByDate, type CalendarDay } from '../../domain/calendarOutlook';
+import { moonPhase, phaseName } from '../../domain/solunar';
+import { dayStartMs } from '../../domain/trip';
 import { exportTrips } from './exportIcs';
 import styles from './Calendar.module.css';
 
@@ -289,6 +293,37 @@ function TripCard({
   );
 }
 
+const hm = (ms: number) =>
+  new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: DEFAULT_TZ });
+
+/** Tagesblatt: Beißprognose (falls die Vorhersage den Tag abdeckt), Sonnenzeiten und Mondphase. */
+function DayFacts({ date, info }: { date: string; info: CalendarDay | undefined }) {
+  const b = de.bite;
+  const moon = moonPhase(dayStartMs(date, DEFAULT_TZ) + 12 * 3_600_000);
+  const level = info?.outlook.level;
+  return (
+    <>
+      {info && level && level !== 'unknown' && (
+        <p
+          className={[styles.levelTag, styles[level]].join(' ')}
+        >{`${de.outlook.levels[level]} ${de.outlook.score(info.outlook.score)}`}</p>
+      )}
+      <dl className={styles.dayFacts}>
+        {info?.sunrise !== undefined && info.sunset !== undefined && (
+          <div>
+            <dt>{t.sunLabel}</dt>
+            <dd>{`${hm(info.sunrise)}–${hm(info.sunset)}`}</dd>
+          </div>
+        )}
+        <div>
+          <dt>{t.moonLabel}</dt>
+          <dd>{b.phases[phaseName(moon.phase)]}</dd>
+        </div>
+      </dl>
+    </>
+  );
+}
+
 export function CalendarPage() {
   const { account } = useProviders();
   const trips = useLiveQuery(() => getDb().trips.toArray(), []);
@@ -310,6 +345,13 @@ export function CalendarPage() {
   // 'new' oder id des bearbeiteten Termins
   const [editing, setEditing] = useState<string>();
   const [toast, setToast] = useState<{ text: string; undoId?: string }>();
+  // Monatsansicht: Tag antippen öffnet das Tagesblatt
+  const [dayOpen, setDayOpen] = useState(false);
+  const forecast = useCalendarForecast(!!weather);
+  const levels = useMemo(
+    () => (forecast ? outlookByDate(forecast) : new Map<string, CalendarDay>()),
+    [forecast],
+  );
 
   const live = useMemo(() => (trips ?? []).filter((x) => !x.deletedAt), [trips]);
   const count = useMemo(() => {
@@ -360,7 +402,10 @@ export function CalendarPage() {
       today={today}
       weather={weather}
       showDate={showDate}
-      onEdit={() => setEditing(x.id)}
+      onEdit={() => {
+        setDayOpen(false);
+        setEditing(x.id);
+      }}
       onDelete={() => void remove(x)}
       onExport={() => void exportTrips([x], `angeltermin-${x.date}.ics`)}
       onStart={x.invited?.length && x.date === today ? () => void startTrip(x) : undefined}
@@ -422,6 +467,7 @@ export function CalendarPage() {
                 <tr key={row[0]?.date}>
                   {row.map((c) => {
                     const n = count.get(c.date) ?? 0;
+                    const lv = levels.get(c.date)?.outlook.level;
                     return (
                       <td key={c.date}>
                         <button
@@ -431,11 +477,18 @@ export function CalendarPage() {
                             c.inMonth ? '' : styles.outside,
                             c.date === today ? styles.today : '',
                             c.date === selected ? styles.selected : '',
+                            lv === 'good' || lv === 'medium' || lv === 'hard' ? styles[lv] : '',
                           ].join(' ')}
                           aria-pressed={c.date === selected}
-                          aria-label={t.dayLabel(c.date, n)}
+                          aria-label={
+                            t.dayLabel(c.date, n) +
+                            (lv && lv !== 'unknown' ? `, ${t.dayLevel(de.outlook.levels[lv])}` : '')
+                          }
                           aria-current={c.date === today ? 'date' : undefined}
-                          onClick={() => setSelected(c.date)}
+                          onClick={() => {
+                            setSelected(c.date);
+                            if (view === 'month') setDayOpen(true);
+                          }}
                         >
                           <span>{Number(c.date.slice(8))}</span>
                           {n > 0 && <span className={styles.dot} aria-hidden="true" />}
@@ -450,7 +503,24 @@ export function CalendarPage() {
         )}
       </section>
 
-      {view === 'week' ? (
+      {view !== 'day' && levels.size > 0 && (
+        <ul className={styles.legend} aria-label={t.levelLegend}>
+          {(['good', 'medium', 'hard'] as const).map((k) => (
+            <li
+              key={k}
+              style={{
+                ['--lg' as string]: `var(--color-${k === 'good' ? 'success' : k === 'medium' ? 'accent' : 'danger'})`,
+              }}
+            >
+              {de.outlook.levels[k]}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {view === 'month' ? (
+        <Button onClick={() => setEditing('new')}>{t.add}</Button>
+      ) : view === 'week' ? (
         <Section title={t.weekTrips}>
           {weekTrips.length === 0 ? (
             <p className="muted">{t.noTripsWeek}</p>
@@ -477,6 +547,27 @@ export function CalendarPage() {
           <Button onClick={() => setEditing('new')}>{t.add}</Button>
         </Section>
       )}
+
+      <Sheet
+        open={dayOpen && view === 'month'}
+        title={t.dayTitle(selected)}
+        onClose={() => setDayOpen(false)}
+      >
+        <DayFacts date={selected} info={levels.get(selected)} />
+        {dayTrips.length === 0 ? (
+          <p className="muted">{t.noTripsDay}</p>
+        ) : (
+          <ul className={styles.trips}>{dayTrips.map((x) => card(x, false))}</ul>
+        )}
+        <Button
+          onClick={() => {
+            setDayOpen(false);
+            setEditing('new');
+          }}
+        >
+          {t.add}
+        </Button>
+      </Sheet>
 
       <Section title={t.upcoming}>
         {upcoming.length === 0 ? (

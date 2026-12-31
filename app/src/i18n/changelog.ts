@@ -4,6 +4,14 @@ import type { ChangelogEntry } from '../domain/whatsNew';
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: '2026-12-31-23',
+    title: 'Angelkalender mit Beißprognose',
+    items: [
+      'Monat: Tage sind nach der Beißprognose eingefärbt (günstig, mittel, schwierig) – für die nächsten Tage, die die Vorhersage abdeckt.',
+      'Tag antippen: Ein Blatt zeigt Prognose, Sonnenzeiten, Mondphase und deine Termine.',
+    ],
+  },
+  {
     id: '2026-12-31-22',
     title: 'Neues Wetter-Design',
     items: [
