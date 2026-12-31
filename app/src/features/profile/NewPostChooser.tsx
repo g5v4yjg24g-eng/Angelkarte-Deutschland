@@ -7,6 +7,7 @@ import { de } from '../../i18n/de';
 import { Sheet } from '../../design/components/Sheet';
 import { CameraIcon, ImagesIcon, PlusIcon } from '../../design/icons';
 import { CameraView } from '../camera/CameraView';
+import { useProviders } from '../../ports/providersContext';
 import { stagePhotos } from './stagedPhotos';
 import styles from './NewPostChooser.module.css';
 
@@ -21,11 +22,16 @@ function PlusFan({
   onClose,
   onFiles,
   onCamera,
+  native,
+  onUpload,
 }: {
   anchor: DOMRect;
   onClose: () => void;
   onFiles: (files: File[]) => void;
   onCamera: () => void;
+  /** iPhone-App: „Bild hochladen“ öffnet über `onUpload` direkt die Mediathek */
+  native: boolean;
+  onUpload: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [on, setOn] = useState(false);
@@ -69,23 +75,32 @@ function PlusFan({
       >
         <PlusIcon />
       </button>
-      {/* Beschriftungsfeld statt Knopf: Die Auswahl muss direkt aus dem Antippen heraus aufgehen (iPhone) */}
-      <label className={styles.fanItem} style={place(STEP, 0)}>
-        <span className={styles.fanLabel}>{t.upload}</span>
-        <span className={styles.fanBtn} aria-hidden="true">
-          <ImagesIcon size={24} />
-        </span>
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={(e) => {
-            const files = [...(e.target.files ?? [])];
-            e.target.value = '';
-            if (files.length) onFiles(files);
-          }}
-        />
-      </label>
+      {native ? (
+        <button type="button" className={styles.fanItem} style={place(STEP, 0)} onClick={onUpload}>
+          <span className={styles.fanLabel}>{t.upload}</span>
+          <span className={styles.fanBtn} aria-hidden="true">
+            <ImagesIcon size={24} />
+          </span>
+        </button>
+      ) : (
+        /* Beschriftungsfeld statt Knopf: Die Auswahl muss direkt aus dem Antippen heraus aufgehen (iPhone-Browser) */
+        <label className={styles.fanItem} style={place(STEP, 0)}>
+          <span className={styles.fanLabel}>{t.upload}</span>
+          <span className={styles.fanBtn} aria-hidden="true">
+            <ImagesIcon size={24} />
+          </span>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) => {
+              const files = [...(e.target.files ?? [])];
+              e.target.value = '';
+              if (files.length) onFiles(files);
+            }}
+          />
+        </label>
+      )}
       <button type="button" className={styles.fanItem} style={place(STEP * 2, 70)} onClick={onCamera}>
         <span className={styles.fanLabel}>{t.camera}</span>
         <span className={styles.fanBtn} aria-hidden="true">
@@ -107,6 +122,7 @@ export function NewPostChooser({
   anchor?: DOMRect | undefined;
 }) {
   const navigate = useNavigate();
+  const { photoPicker } = useProviders();
   const [camera, setCamera] = useState(false);
 
   const go = (files: File[]) => {
@@ -116,30 +132,50 @@ export function NewPostChooser({
     void navigate('/profil/neu');
   };
 
+  const upload = () => {
+    void photoPicker.pick().then((files) => (files.length ? go(files) : undefined));
+  };
+
   return (
     <>
       {open && !camera && anchor && (
-        <PlusFan anchor={anchor} onClose={onClose} onFiles={go} onCamera={() => setCamera(true)} />
+        <PlusFan
+          anchor={anchor}
+          onClose={onClose}
+          onFiles={go}
+          onCamera={() => setCamera(true)}
+          native={photoPicker.available}
+          onUpload={upload}
+        />
       )}
       <Sheet open={open && !camera && !anchor} title={t.title} onClose={onClose}>
         <div className={styles.options}>
-          {/* Beschriftungsfeld statt Knopf: Die Auswahl muss direkt aus dem Antippen heraus aufgehen (iPhone) */}
-          <label className={styles.option}>
-            <span className={styles.icon} aria-hidden="true">
-              <ImagesIcon size={26} />
-            </span>
-            <span className={styles.name}>{t.upload}</span>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => {
-                const files = [...(e.target.files ?? [])];
-                e.target.value = '';
-                if (files.length) go(files);
-              }}
-            />
-          </label>
+          {photoPicker.available ? (
+            <button type="button" className={styles.option} onClick={upload}>
+              <span className={styles.icon} aria-hidden="true">
+                <ImagesIcon size={26} />
+              </span>
+              <span className={styles.name}>{t.upload}</span>
+            </button>
+          ) : (
+            /* Beschriftungsfeld statt Knopf: Die Auswahl muss direkt aus dem Antippen heraus aufgehen (iPhone-Browser) */
+            <label className={styles.option}>
+              <span className={styles.icon} aria-hidden="true">
+                <ImagesIcon size={26} />
+              </span>
+              <span className={styles.name}>{t.upload}</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => {
+                  const files = [...(e.target.files ?? [])];
+                  e.target.value = '';
+                  if (files.length) go(files);
+                }}
+              />
+            </label>
+          )}
           <button type="button" className={styles.option} onClick={() => setCamera(true)}>
             <span className={styles.icon} aria-hidden="true">
               <CameraIcon size={26} />

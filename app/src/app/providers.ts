@@ -9,6 +9,7 @@ import { goatCounter } from '../adapters/goatCounter';
 import { WEB_APP_URL } from '../domain/profileLink';
 import { supabaseAccount } from '../adapters/supabaseAccount';
 import { capacitorPush } from '../adapters/capacitorPush';
+import { capacitorPhotoPicker } from '../adapters/capacitorPhotoPicker';
 import { capacitorHaptics } from '../adapters/capacitorHaptics';
 import { capacitorRoute } from '../adapters/capacitorRoute';
 import { capacitorAppLinks } from '../adapters/capacitorAppLinks';
@@ -44,6 +45,8 @@ export const providers: Providers = {
   push: capacitorPush(),
   // Vibration nur in der iPhone-App (Weg 1, Freigabe Nutzer 2026-11-06)
   haptics: capacitorHaptics(),
+  // Fotoauswahl öffnet in der iPhone-App direkt die Mediathek (Wunsch Nutzer 2026-12-31)
+  photoPicker: capacitorPhotoPicker(),
   // Route auch bei gesperrtem Bildschirm (Weg B, eigenes Swift-Modul) – nur in der iPhone-App
   route: capacitorRoute(),
   // Geteilte Profil-Links öffnen die App direkt (Universal Links, nur iPhone-App)
